@@ -1,0 +1,3202 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>YER HUQUQI — Interaktiv Test Platformasi</title>
+<style>
+  :root {
+    --bg-obsidian: #060409;
+    --bg-deep: #0c0813;
+    --surface-glass: rgba(20, 14, 30, 0.72);
+    --surface-card: rgba(26, 18, 40, 0.88);
+    --surface-card-hover: rgba(38, 26, 58, 0.94);
+    --border-hairline: rgba(255, 255, 255, 0.09);
+    --border-luminous: rgba(217, 70, 239, 0.5);
+    --purple-core: #7c3aed;
+    --magenta-core: #d946ef;
+    --violet-glow: #a855f7;
+    --pink-soft: #f5d0fe;
+    --text-main: #faf8ff;
+    --text-muted: #9e93b8;
+    --text-dim: #6e6387;
+    --emerald-bg: rgba(16, 185, 129, 0.16);
+    --emerald-border: #10b981;
+    --emerald-text: #a7f3d0;
+    --crimson-bg: rgba(244, 63, 94, 0.16);
+    --crimson-border: #f43f5e;
+    --crimson-text: #fecdd3;
+    --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+
+  html, body {
+    min-height: 100%;
+    background-color: var(--bg-obsidian);
+    color: var(--text-main);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layered Cosmic Canvas */
+  .cosmos-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 48% at 50% 24%, rgba(192, 38, 211, 0.28) 0%, rgba(109, 40, 217, 0.12) 45%, transparent 78%),
+      radial-gradient(circle at 82% 78%, rgba(217, 70, 239, 0.16) 0%, transparent 50%),
+      radial-gradient(circle at 15% 65%, rgba(79, 70, 229, 0.14) 0%, transparent 50%),
+      linear-gradient(180deg, #050308 0%, #0b0712 52%, #050307 100%);
+  }
+
+  /* Architectural editorial vertical grid lines */
+  .editorial-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-left: 1px solid rgba(255, 255, 255, 0.03);
+    border-right: 1px solid rgba(255, 255, 255, 0.03);
+  }
+  .editorial-grid span {
+    border-right: 1px solid rgba(255, 255, 255, 0.03);
+    height: 100%;
+  }
+  .editorial-grid span:last-child {
+    border-right: none;
+  }
+
+  /* Pure CSS Starfield dust */
+  .star-dust {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1px 1px at 18% 22%, rgba(255,255,255,0.55) 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 74% 16%, rgba(245,208,254,0.65) 50%, transparent 100%),
+      radial-gradient(1px 1px at 42% 38%, rgba(255,255,255,0.45) 50%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 44%, rgba(217,70,239,0.7) 50%, transparent 100%),
+      radial-gradient(1px 1px at 26% 71%, rgba(255,255,255,0.4) 50%, transparent 100%),
+      radial-gradient(1.2px 1.2px at 63% 84%, rgba(233,213,255,0.5) 50%, transparent 100%);
+    opacity: 0.85;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 20px 16px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    animation: screenReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes screenReveal {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* =========================================================
+     1. EDITORIAL SPLASH SCREEN
+     ========================================================= */
+  #splash-screen {
+    justify-content: space-between;
+    padding: 12px 4px 10px;
+  }
+
+  .splash-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .nav-pill-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-hairline);
+    backdrop-filter: blur(12px);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--magenta-core);
+    box-shadow: 0 0 8px var(--magenta-core);
+  }
+
+  .splash-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin: auto 0;
+    padding: 20px 0;
+  }
+
+  .nebula-portal {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .nebula-halo {
+    position: absolute;
+    inset: -18px;
+    border-radius: 50%;
+    background: conic-gradient(from 140deg, rgba(217, 70, 239, 0.55), rgba(124, 58, 237, 0.12), rgba(245, 208, 254, 0.45), rgba(124, 58, 237, 0.12), rgba(217, 70, 239, 0.55));
+    filter: blur(18px);
+    opacity: 0.85;
+    animation: slowSpin 16s linear infinite;
+  }
+
+  @keyframes slowSpin {
+    to { transform: rotate(360deg); }
+  }
+
+  .nebula-ring-outer {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(245, 208, 254, 0.22);
+    box-shadow:
+      inset 0 0 42px rgba(217, 70, 239, 0.48),
+      0 0 60px rgba(168, 85, 247, 0.35);
+    background: radial-gradient(circle at 50% 35%, rgba(245, 208, 254, 0.28) 0%, rgba(162, 28, 175, 0.45) 46%, rgba(17, 10, 29, 0.96) 84%);
+  }
+
+  .nebula-core-disc {
+    position: relative;
+    z-index: 2;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f5d0fe 32%, #c026d3 78%, #581c87 100%);
+    box-shadow:
+      0 0 35px rgba(245, 208, 254, 0.7),
+      0 0 70px rgba(217, 70, 239, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #160924;
+  }
+
+  .core-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .core-lbl {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-top: 3px;
+    opacity: 0.85;
+  }
+
+  .hero-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--pink-soft);
+    opacity: 0.8;
+    margin-bottom: 8px;
+  }
+
+  .hero-display-title {
+    font-family: var(--font-display);
+    font-size: clamp(34px, 8.5vw, 48px);
+    font-weight: 900;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    text-transform: uppercase;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #ffffff 15%, #f5d0fe 62%, #c084fc 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 14px;
+  }
+
+  .editorial-lead {
+    max-width: 390px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 0 auto 28px;
+    text-align: center;
+  }
+
+  .editorial-lead strong.drop-cap {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    margin-right: 1px;
+  }
+
+  .btn-start-cta {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 10px 8px 30px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(245, 208, 254, 0.38);
+    box-shadow:
+      0 14px 38px rgba(192, 38, 211, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(14px);
+    color: #ffffff;
+    cursor: pointer;
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .btn-start-cta:hover {
+    border-color: rgba(245, 208, 254, 0.75);
+    box-shadow:
+      0 18px 46px rgba(217, 70, 239, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .btn-start-cta:active {
+    transform: scale(0.96);
+  }
+
+  .btn-start-text {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .btn-start-orb {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #a855f7 0%, #e879f9 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 18px rgba(232, 121, 249, 0.65);
+  }
+
+  .splash-bottom-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-hairline);
+  }
+
+  .author-signature {
+    font-family: var(--font-display);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .author-signature span {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    background: linear-gradient(90deg, #ffffff, #f0abfc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-left: 4px;
+  }
+
+  /* =========================================================
+     2. HOME SCREEN
+     ========================================================= */
+  .home-hero-card {
+    position: relative;
+    background: linear-gradient(155deg, rgba(34, 21, 54, 0.88), rgba(14, 10, 22, 0.94));
+    border: 1px solid var(--border-hairline);
+    border-radius: 26px;
+    padding: 22px 20px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    backdrop-filter: blur(16px);
+  }
+
+  .home-hero-card::after {
+    content: "";
+    position: absolute;
+    top: -60px;
+    right: -40px;
+    width: 190px;
+    height: 190px;
+    background: radial-gradient(circle, rgba(217, 70, 239, 0.32), transparent 68%);
+    pointer-events: none;
+  }
+
+  .home-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .home-brand-title {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #ffffff 20%, #f5d0fe 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .count-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(217, 70, 239, 0.14);
+    border: 1px solid rgba(217, 70, 239, 0.42);
+    color: var(--pink-soft);
+  }
+
+  .home-editorial-copy {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    line-height: 1.55;
+  }
+
+  .home-editorial-copy strong {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    color: #ffffff;
+  }
+
+  .btn-fast-mode {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 18px;
+    border: 1px solid rgba(245, 208, 254, 0.38);
+    background: linear-gradient(135deg, #6d28d9 0%, #c026d3 55%, #db2777 100%);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 10px 28px rgba(192, 38, 211, 0.38);
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+  .btn-fast-mode:active {
+    transform: scale(0.98);
+  }
+
+  .editorial-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 2px 12px;
+  }
+
+  .editorial-section-head span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* =========================================================
+     3D ILLUSTRATED 2x2 MODULES GRID
+     ========================================================= */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+    perspective: 1100px;
+  }
+
+  .module-tile-3d {
+    position: relative;
+    border-radius: 22px;
+    padding: 16px 14px 14px;
+    text-align: left;
+    color: var(--text-main);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 176px;
+    background: linear-gradient(160deg, rgba(42, 26, 68, 0.92) 0%, rgba(18, 12, 30, 0.96) 100%);
+    border-top: 1px solid rgba(245, 208, 254, 0.32);
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 4px solid #3b0764;
+    box-shadow:
+      0 14px 28px rgba(0, 0, 0, 0.55),
+      0 4px 12px rgba(168, 85, 247, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transform-style: preserve-3d;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    overflow: hidden;
+  }
+
+  /* Top-right ambient glow inside each 3D tile */
+  .module-tile-3d::before {
+    content: "";
+    position: absolute;
+    top: -28px;
+    right: -28px;
+    width: 115px;
+    height: 115px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--tile-glow, rgba(217, 70, 239, 0.35)), transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Diagonal glossy glass reflection */
+  .module-tile-3d::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.01) 42%, transparent 60%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .module-tile-3d:hover {
+    transform: translateY(-4px) rotateX(3deg) rotateY(-2deg);
+    border-color: rgba(245, 208, 254, 0.55);
+    box-shadow:
+      0 20px 36px rgba(0, 0, 0, 0.65),
+      0 8px 22px rgba(217, 70, 239, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .module-tile-3d:active {
+    transform: translateY(2px) scale(0.975);
+    border-bottom-width: 2px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+  }
+
+  .tile-top-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .tile-index-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--pink-soft);
+  }
+
+  /* 3D Floating Isometric Illustration Stage */
+  .tile-3d-art {
+    position: relative;
+    width: 66px;
+    height: 66px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.03));
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    border-left: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 3px solid rgba(15, 8, 28, 0.75);
+    box-shadow:
+      0 10px 20px rgba(0, 0, 0, 0.45),
+      inset 0 2px 6px rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateZ(16px);
+    flex-shrink: 0;
+  }
+
+  .tile-3d-art svg {
+    width: 48px;
+    height: 48px;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+  }
+
+  .tile-body {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 10px;
+  }
+
+  .tile-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    line-height: 1.2;
+    margin-bottom: 3px;
+  }
+
+  .tile-theme-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .tile-footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .tile-score-pill {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(217, 70, 239, 0.16);
+    border: 1px solid rgba(217, 70, 239, 0.35);
+    color: #f5d0fe;
+    font-weight: 700;
+    font-size: 10.5px;
+  }
+
+  .tile-score-pill.empty {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.07);
+    color: var(--text-dim);
+  }
+
+  /* LEADERBOARD PANEL */
+  .leaderboard-panel {
+    background: var(--surface-card);
+    border: 1px solid var(--border-hairline);
+    border-radius: 22px;
+    padding: 18px 16px;
+    margin-bottom: 18px;
+    backdrop-filter: blur(12px);
+  }
+
+  .lb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .lb-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #ffffff;
+  }
+
+  .btn-reset-records {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    color: #fda4af;
+    cursor: pointer;
+    transition: transform 0.14s ease;
+  }
+  .btn-reset-records:active {
+    transform: scale(0.95);
+  }
+
+  .lb-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .lb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 13px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.045);
+  }
+
+  .lb-mode {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--pink-soft);
+  }
+
+  .lb-score {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    text-align: right;
+  }
+  .lb-score strong {
+    color: #ffffff;
+    font-size: 13px;
+  }
+
+  /* =========================================================
+     3. QUIZ SCREEN
+     ========================================================= */
+  .quiz-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .pill-action {
+    padding: 9px 14px;
+    border-radius: 13px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-main);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.18s ease;
+  }
+  .pill-action:active {
+    transform: scale(0.96);
+  }
+
+  .pill-finish {
+    background: rgba(217, 70, 239, 0.14);
+    border-color: rgba(217, 70, 239, 0.42);
+    color: var(--pink-soft);
+  }
+
+  .step-indicator {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-hairline);
+    color: #ffffff;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .progress-bar-glow {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7c3aed, #d946ef, #f5d0fe);
+    box-shadow: 0 0 12px rgba(217, 70, 239, 0.7);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .question-stage {
+    position: relative;
+    background: linear-gradient(160deg, rgba(31, 21, 48, 0.92), rgba(15, 10, 24, 0.96));
+    border: 1px solid var(--border-hairline);
+    border-radius: 24px;
+    padding: 24px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .question-stage::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 0;
+    width: 3px;
+    height: 32px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, #e879f9, #7c3aed);
+  }
+
+  .stage-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--magenta-core);
+    margin-bottom: 10px;
+  }
+
+  .stage-question {
+    font-family: var(--font-display);
+    font-size: 17.5px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.5;
+  }
+
+  .answers-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .answer-tile {
+    width: 100%;
+    text-align: left;
+    padding: 15px 16px;
+    border-radius: 17px;
+    background: var(--surface-card);
+    border: 1px solid var(--border-hairline);
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+  }
+
+  .answer-tile:hover:not(:disabled) {
+    background: var(--surface-card-hover);
+    border-color: var(--border-luminous);
+  }
+
+  .answer-tile:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .answer-key {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--pink-soft);
+  }
+
+  .answer-tile.correct {
+    background: var(--emerald-bg) !important;
+    border-color: var(--emerald-border) !important;
+    color: var(--emerald-text) !important;
+  }
+  .answer-tile.correct .answer-key {
+    background: var(--emerald-border);
+    border-color: var(--emerald-border);
+    color: #022c22;
+  }
+
+  .answer-tile.wrong {
+    background: var(--crimson-bg) !important;
+    border-color: var(--crimson-border) !important;
+    color: var(--crimson-text) !important;
+  }
+  .answer-tile.wrong .answer-key {
+    background: var(--crimson-border);
+    border-color: var(--crimson-border);
+    color: #4c0519;
+  }
+
+  /* =========================================================
+     4. RESULT SCREEN
+     ========================================================= */
+  #result-screen {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .result-showcase {
+    width: 100%;
+    background: linear-gradient(160deg, rgba(33, 21, 52, 0.95), rgba(14, 10, 22, 0.98));
+    border: 1px solid var(--border-luminous);
+    border-radius: 28px;
+    padding: 30px 22px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(124, 58, 237, 0.28);
+  }
+
+  .new-record-pill {
+    display: none;
+    margin: 0 auto 14px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.52);
+    color: #fde68a;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+  }
+  .new-record-pill.show {
+    display: inline-block;
+  }
+
+  .result-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .result-score-hero {
+    font-family: var(--font-display);
+    font-size: 62px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 10px 0;
+    background: linear-gradient(180deg, #ffffff 15%, #f5d0fe 60%, #d946ef 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .result-caption {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+  }
+
+  .result-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .metric-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border-hairline);
+    border-radius: 18px;
+    padding: 15px 12px;
+  }
+
+  .metric-num {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 900;
+  }
+  .metric-num.pos { color: #34d399; }
+  .metric-num.neg { color: #fb7185; }
+
+  .metric-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .result-btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-gradient-full {
+    width: 100%;
+    padding: 15px;
+    border-radius: 16px;
+    border: 1px solid rgba(245, 208, 254, 0.3);
+    background: linear-gradient(135deg, #7c3aed 0%, #c026d3 100%);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+
+  .btn-glass-full {
+    width: 100%;
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-hairline);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-gradient-full:active, .btn-glass-full:active {
+    transform: scale(0.98);
+  }
+</style>
+</head>
+<body>
+
+<div class="cosmos-layer"></div>
+<div class="star-dust"></div>
+<div class="editorial-grid"><span></span><span></span><span></span><span></span></div>
+
+<div class="app-shell">
+
+  <!-- 1. SPLASH SCREEN -->
+  <section id="splash-screen" class="screen active">
+    <div class="splash-nav-bar">
+      <div class="nav-pill-group">
+        <span class="status-dot"></span>
+        <span>O‘zR Yer Huquqi</span>
+      </div>
+      <div class="nav-pill-group">
+        <span>2026 Edition</span>
+      </div>
+    </div>
+
+    <div class="splash-hero">
+      <div class="nebula-portal">
+        <div class="nebula-halo"></div>
+        <div class="nebula-ring-outer"></div>
+        <div class="nebula-core-disc">
+          <span class="core-num" id="splash-q-count">158</span>
+          <span class="core-lbl">SAVOL</span>
+        </div>
+      </div>
+
+      <div class="hero-kicker">INTERAKTIV TEST PLATFORMASI</div>
+      <h1 class="hero-display-title">YER HUQUQI</h1>
+
+      <p class="editorial-lead">
+        <strong class="drop-cap">B</strong>archa ma’ruzalar matni asosida shakllantirilgan mukammal savollar bazasi — bilimingizni tezkor va bo‘limlar kesimida sinovdan o‘tkazing.
+      </p>
+
+      <button class="btn-start-cta" onclick="goHome()">
+        <span class="btn-start-text">BOSHLASH</span>
+        <span class="btn-start-orb">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="7" y1="17" x2="17" y2="7"></line>
+            <polyline points="7 7 17 7 17 17"></polyline>
+          </svg>
+        </span>
+      </button>
+    </div>
+
+    <div class="splash-bottom-meta">
+      <div class="author-signature">Tuzuvchi: <span>Normamatov Asadbek</span></div>
+    </div>
+  </section>
+
+  <!-- 2. HOME SCREEN -->
+  <section id="home-screen" class="screen">
+    <div class="home-hero-card">
+      <div class="home-top-meta">
+        <h2 class="home-brand-title">YER HUQUQI</h2>
+        <span class="count-pill" id="total-badge">Jami: 158 ta savol</span>
+      </div>
+      <p class="home-editorial-copy">
+        <strong>M</strong>avzulashtirilgan 4 ta teng bo‘lim yoki barcha bazadan tasodifiy tanlanadigan tezkor sinov rejimini tanlang.
+      </p>
+      <button class="btn-fast-mode" onclick="startQuiz('fast30')">⚡ TEZKOR 30</button>
+    </div>
+
+    <div class="editorial-section-head">
+      <span>Test Bo‘limlari (4 qism)</span>
+      <span>3D Bo‘limlar</span>
+    </div>
+    <div class="modules-grid" id="modules-grid"></div>
+
+    <div class="leaderboard-panel">
+      <div class="lb-header">
+        <span class="lb-title">🏆 Rekordlar taxtachasi</span>
+        <button class="btn-reset-records" onclick="clearRecords()">Tozalash</button>
+      </div>
+      <div class="lb-rows" id="records-list"></div>
+    </div>
+
+    <div class="author-signature" style="margin-top: auto; padding-top: 8px;">Tuzuvchi: <span>Normamatov Asadbek</span></div>
+  </section>
+
+  <!-- 3. QUIZ SCREEN -->
+  <section id="quiz-screen" class="screen">
+    <div class="quiz-header-bar">
+      <button class="pill-action" onclick="exitToHome()">← Bo‘limlar</button>
+      <div class="step-indicator" id="quiz-counter">1 / 30</div>
+      <button class="pill-action pill-finish" onclick="finishQuizEarly()">⏹ Yakunlash</button>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-bar-glow" id="progress-fill"></div>
+    </div>
+
+    <div class="question-stage">
+      <div class="stage-kicker" id="question-mode-tag">1-bo‘lim</div>
+      <div class="stage-question" id="question-text">Savol yuklanmoqda...</div>
+    </div>
+
+    <div class="answers-stack" id="options-list"></div>
+  </section>
+
+  <!-- 4. RESULT SCREEN -->
+  <section id="result-screen" class="screen">
+    <div class="result-showcase">
+      <div class="new-record-pill" id="record-banner">🏆 Yangi rekord o‘rnatildi!</div>
+      <div class="result-kicker" id="result-mode-name">Natija</div>
+      <div class="result-score-hero" id="result-percent">0%</div>
+      <div class="result-caption" id="result-summary-text">0 ta savoldan 0 tasiga to‘g‘ri javob berildi</div>
+
+      <div class="result-metrics">
+        <div class="metric-card">
+          <div class="metric-num pos" id="stat-correct">0</div>
+          <div class="metric-label">To‘g‘ri javoblar</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-num neg" id="stat-wrong">0</div>
+          <div class="metric-label">Noto‘g‘ri javoblar</div>
+        </div>
+      </div>
+
+      <div class="result-btn-stack">
+        <button class="btn-gradient-full" onclick="retryQuiz()">↻ Qayta ishlash</button>
+        <button class="btn-glass-full" onclick="exitToHome()">Bosh sahifa</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  {
+    "q": "Yer quyosh sistemasidagi quyoshdan uzoqligi bo'yicha nechanchi o'rinda joylashgan sayyora hisoblanadi?",
+    "options": [
+      "Uchinchi o'rinda joylashgan sayyoradir",
+      "Ikkinchi o'rinda joylashgan sayyoradir",
+      "To'rtinchi o'rinda joylashgan sayyoradir",
+      "Beshinchi o'rinda joylashgan sayyoradir"
+    ],
+    "answer": "Uchinchi o'rinda joylashgan sayyoradir"
+  },
+  {
+    "q": "Hozirgi zamon kosmogoniya nazariyalariga ko'ra Yer necha milliard yil muqaddam paydo bo'lgan?",
+    "options": [
+      "3,5 milliard yil muqaddam paydo bo'lgan",
+      "5,2 milliard yil muqaddam paydo bo'lgan",
+      "4,7 milliard yil muqaddam paydo bo'lgan",
+      "2,8 milliard yil muqaddam paydo bo'lgan"
+    ],
+    "answer": "4,7 milliard yil muqaddam paydo bo'lgan"
+  },
+  {
+    "q": "Yer po'sti deb ataluvchi ustki qatlam o'rtacha qancha qalinlikka ega hisoblanadi?",
+    "options": [
+      "30 kilometr qalinlikka ega hisoblanadi",
+      "50 kilometr qalinlikka ega hisoblanadi",
+      "15 kilometr qalinlikka ega hisoblanadi",
+      "70 kilometr qalinlikka ega hisoblanadi"
+    ],
+    "answer": "30 kilometr qalinlikka ega hisoblanadi"
+  },
+  {
+    "q": "Yer po'stining ostida joylashgan yer mantiyasi qanday chuqurlikkacha borishi aniqlangan?",
+    "options": [
+      "1800 kilometr chuqurlikkacha boradi",
+      "3500 kilometr chuqurlikkacha boradi",
+      "4200 kilometr chuqurlikkacha boradi",
+      "2900 kilometr chuqurlikkacha boradi"
+    ],
+    "answer": "2900 kilometr chuqurlikkacha boradi"
+  },
+  {
+    "q": "Yer ichki tuzilishidagi suyuq tashqi yadro qanday chuqurlikkacha joylashgan hisoblanadi?",
+    "options": [
+      "4000 kilometr chuqurlikkacha boradi",
+      "6800 kilometr chuqurlikkacha boradi",
+      "5500 kilometr chuqurlikkacha boradi",
+      "3200 kilometr chuqurlikkacha boradi"
+    ],
+    "answer": "5500 kilometr chuqurlikkacha boradi"
+  },
+  {
+    "q": "Yer markazidagi qattiq subyadro diametri taxminan qancha masofani tashkil etadi?",
+    "options": [
+      "1500 kilometr chamasini tashkil etadi",
+      "2200 kilometr chamasini tashkil etadi",
+      "1000 kilometr chamasini tashkil etadi",
+      "3000 kilometr chamasini tashkil etadi"
+    ],
+    "answer": "1500 kilometr chamasini tashkil etadi"
+  },
+  {
+    "q": "Yer huquqi sohasining asosiy tartibga soluvchi ob'ekti va predmeti nima hisoblanadi?",
+    "options": [
+      "Yer tufayli vujudga kelgan munosabatlar",
+      "Mol-mulkni sotish va sotib olish ishlari",
+      "Mehnat shartnomasini tuzish tartiboti",
+      "Ma'muriy jarimalarni undirish qoidasi"
+    ],
+    "answer": "Yer tufayli vujudga kelgan munosabatlar"
+  },
+  {
+    "q": "Yer huquqi tizimining o'zagini qaysi huquq tarmog'ining normalari tashkil etadi?",
+    "options": [
+      "Jinoyat huquqi normalari tashkil etadi",
+      "Mehnat huquqi normalari tashkil etadi",
+      "Fuqarolik huquqi normalari tashkil etadi",
+      "Moliya huquqi normalari tashkil etadi"
+    ],
+    "answer": "Fuqarolik huquqi normalari tashkil etadi"
+  },
+  {
+    "q": "Respublika yer fondi va tabiiy boyliklari qaysi hujjatda milliy boylik deb e'lon qilingan?",
+    "options": [
+      "1998-yilgi Uy-joy kodi haqidagi hujjatda",
+      "2005-yilgi Mehnat kodeksi qoidalarida",
+      "1991-yilgi Mustaqillik to'g'risidagi Qonunda",
+      "2010-yilgi Soliq kodeksi moddalarida"
+    ],
+    "answer": "1991-yilgi Mustaqillik to'g'risidagi Qonunda"
+  },
+  {
+    "q": "Yer huquqining munosabatlarni tartibga solishga qaratilgan asosiy usullari qaysilar hisoblanadi?",
+    "options": [
+      "Rag'batlantiruvchi hamda jazolovchi usuldir",
+      "Imperativ va dispozitiv usullar hisoblanadi",
+      "Kollizion hamda deklarativ usul hisoblanadi",
+      "Tashkiliy hamda ijro etuvchi usullardir"
+    ],
+    "answer": "Imperativ va dispozitiv usullar hisoblanadi"
+  },
+  {
+    "q": "Yer huquqidagi imperativ usulning o'ziga xos asosiy xarakterli belgisi nimadan iborat?",
+    "options": [
+      "Hokimiyat va bo'ysunish munosabatlarini nazarda tutadi",
+      "O'zaro kelishuv hamda tenglik munosabatini o'rnatadi",
+      "Ixtiyoriy shartnoma tuzish va bajarishni ta'minlaydi",
+      "Tavsiya berish va yo'naltirish tamoyiliga asoslanadi"
+    ],
+    "answer": "Hokimiyat va bo'ysunish munosabatlarini nazarda tutadi"
+  },
+  {
+    "q": "Yer huquqining dispozitiv usuli qanday turdagi usullarga bo'linib o'rganiladi?",
+    "options": [
+      "Majburlovchi, taqiqlovchi va jazolovchi usullarga",
+      "Tavsiya etuvchi, ruxsat beruvchi va delegiruyushiy",
+      "Tekshiruvchi, nazorat qiluvchi va cheklovchi usulga",
+      "Rag'batlantiruvchi, moliyalashtiruvchi va doimiy usul"
+    ],
+    "answer": "Tavsiya etuvchi, ruxsat beruvchi va delegiruyushiy"
+  },
+  {
+    "q": "O'zbekiston yer huquqi tizimida jami nechta asosiy tamoyillar mavjud hisoblanadi?",
+    "options": [
+      "Sakkizta tamoyil mavjud hisoblanadi",
+      "O'n ikkita tamoyil mavjud hisoblanadi",
+      "O'n beshta tamoyil mavjud hisoblanadi",
+      "Oltita tamoyil mavjud hisoblanadi"
+    ],
+    "answer": "Sakkizta tamoyil mavjud hisoblanadi"
+  },
+  {
+    "q": "Sug'oriladigan yerlarni boshqa toifaga o'tkazish qaysi organ bilan kelishilgan holda bajariladi?",
+    "options": [
+      "Tuman Davlat soliq inspeksiyasi bo'limi bilan",
+      "Viloyat Qurilish va uy-joy boshqarmasi bilan",
+      "O'zbekiston Respublikasi Vazirlar Mahkamasi bilan",
+      "Tuman adliya bo'limining mas'ul xodimi bilan"
+    ],
+    "answer": "O'zbekiston Respublikasi Vazirlar Mahkamasi bilan"
+  },
+  {
+    "q": "Yer kodeksining 17-moddasiga ko'ra yuridik shaxslar yerga nisbatan necha xil huquqqa ega?",
+    "options": [
+      "Uch xil huquqqa ega bo'lishi ko'rsatilgan",
+      "Yetti xil huquqqa ega bo'lishi ko'rsatilgan",
+      "Besh xil huquqqa ega bo'lishi ko'rsatilgan",
+      "Ikki xil huquqqa ega bo'lishi ko'rsatilgan"
+    ],
+    "answer": "Besh xil huquqqa ega bo'lishi ko'rsatilgan"
+  },
+  {
+    "q": "Yer kodeksining 17-moddasiga binoan jismoniy shaxslarga yer bo'yicha berilgan birinchi huquq turi qaysi?",
+    "options": [
+      "Xususiy mulk huquqi asosida yerga egalik qilish",
+      "Doimiy vaqtincha foydalanish huquqi turi hisoblanadi",
+      "Cheklangan servitut huquqi asosida egalik qilish",
+      "Meros qilib qoldiriladigan umrbod egalik qilish"
+    ],
+    "answer": "Xususiy mulk huquqi asosida yerga egalik qilish"
+  },
+  {
+    "q": "Yer kodeksining 16-moddasiga binoan yer mulkchilik shakliga ko'ra kimning mulki hisoblanadi?",
+    "options": [
+      "Xususiy korxonalar va firmalar mulkidir",
+      "Davlat mulki va umummilliy boylik hisoblanadi",
+      "Mahalliy jamg'armalar va jamiyatlar mulki",
+      "Chet el investorlari hamda xorijiy banklar"
+    ],
+    "answer": "Davlat mulki va umummilliy boylik hisoblanadi"
+  },
+  {
+    "q": "Yer uchastkasiga bo'lgan huquqlar qachondan e'tiboran rasman vujudga kelgan hisoblanadi?",
+    "options": [
+      "Og'zaki kelishuv imzolangan kundan e'tiboran",
+      "Davlat ro'yxatidan o'tkazilgan vaqtdan e'tiboran",
+      "Dastlabki ariza topshirilgan sanadan e'tiboran",
+      "Qurilish ishlari boshlangan vaqtdan e'tiboran"
+    ],
+    "answer": "Davlat ro'yxatidan o'tkazilgan vaqtdan e'tiboran"
+  },
+  {
+    "q": "O'zganing yer uchastkasidan cheklangan tarzda foydalanish huquqi yer huquqida qanday nomlanadi?",
+    "options": [
+      "Servitut huquqi deb nomlanadi",
+      "Ipoteka huquqi deb nomlanadi",
+      "Lizing huquqi deb nomlanadi",
+      "Pudrat huquqi deb nomlanadi"
+    ],
+    "answer": "Servitut huquqi deb nomlanadi"
+  },
+  {
+    "q": "O'zbekiston yer huquqi tizimi o'quv kursi sifatida nechta qismdan iborat bo'ladi?",
+    "options": [
+      "Dastlabki, o'rta hamda yakuniy qismdan",
+      "Nazariy, amaliy hamda maxsus bo'limdan",
+      "Mahalliy, mintaqaviy hamda xalqaro qism",
+      "Umumiy, alohida va maxsus qismlardan"
+    ],
+    "answer": "Umumiy, alohida va maxsus qismlardan"
+  },
+  {
+    "q": "Moddiy va ma'naviy ne'matlarni amalda o'zlashtiruvchi mulk sub'ektlariga qaysi guruhlar kiradi?",
+    "options": [
+      "Ayrim kishilar, oilalar, jamoalar va davlat",
+      "Xalqaro tashkilotlar, banklar va fondlar",
+      "Tuman hokimliklari, idoralar hamda sudlar",
+      "Chet el kompaniyalari, firmalar va vakillar"
+    ],
+    "answer": "Ayrim kishilar, oilalar, jamoalar va davlat"
+  },
+  {
+    "q": "Xususiy mulk o'zlashtirish usuliga ko'ra qanday ikkita asosiy turga bo'linadi?",
+    "options": [
+      "Davlat hamda ijtimoiy xususiy mulkka bo'linadi",
+      "Aralash hamda birgalikdagi mulk turiga bo'linadi",
+      "Vaqtinchalik hamda doimiy xususiy mulkka bo'linadi",
+      "Individual va korporativ xususiy mulkka bo'linadi"
+    ],
+    "answer": "Individual va korporativ xususiy mulkka bo'linadi"
+  },
+  {
+    "q": "Aksiyadorlar jamiyatidagi umumiy mulkning bir qismi bo'lgan xususiy mulk turi qanday nomlanadi?",
+    "options": [
+      "Korporativ xususiy mulk deb ataladi",
+      "Individual xususiy mulk deb ataladi",
+      "Davlat monopollashgan mulki deyiladi",
+      "Ijtimoiy umumiy mulk deb ataladi"
+    ],
+    "answer": "Korporativ xususiy mulk deb ataladi"
+  },
+  {
+    "q": "Mulkchilik munosabatlari o'z ichiga qanday uchta asosiy jihatni qamrab oladi?",
+    "options": [
+      "Egalik qilish, foydalanish va tasarruf etish",
+      "Sotish, garovga qo'yish hamda sug'urtalash",
+      "Ishlab chiqarish, taqsimlash hamda ayriboshlash",
+      "Ijara berish, qarz olish hamda qaytarish"
+    ],
+    "answer": "Egalik qilish, foydalanish va tasarruf etish"
+  },
+  {
+    "q": "Qimmatbaho mashina va uskunalar ijarasi amaliyotda qanday huquqiy shaklda amalga oshiriladi?",
+    "options": [
+      "Kredit shaklida amalga oshiriladi",
+      "Garov shaklida amalga oshiriladi",
+      "Lizing shaklida amalga oshiriladi",
+      "Pudrat shaklida amalga oshiriladi"
+    ],
+    "answer": "Lizing shaklida amalga oshiriladi"
+  },
+  {
+    "q": "Mulk bo'lgan pul mablag'larini o'zgalarga foydalanib turish uchun berish qaysi shaklga kiradi?",
+    "options": [
+      "Lizing shakliga kiradi",
+      "Pudrat shakliga kiradi",
+      "Garov shakliga kiradi",
+      "Kredit shakliga kiradi"
+    ],
+    "answer": "Kredit shakliga kiradi"
+  },
+  {
+    "q": "Birgalikdagi mulkchilik huquqi munosabatlari va ularning turlari qaysi me'yoriy hujjat bilan tartibga solinadi?",
+    "options": [
+      "O'zbekiston Respublikasining Fuqarolik kodeksi bilan",
+      "O'zbekiston Respublikasining Mehnat kodeksi bilan",
+      "O'zbekiston Respublikasining Soliq kodeksi bilan",
+      "O'zbekiston Respublikasining Oila kodeksi bilan"
+    ],
+    "answer": "O'zbekiston Respublikasining Fuqarolik kodeksi bilan"
+  },
+  {
+    "q": "Birgalikdagi mulkchilik huquqining qonunda belgilangan asosiy turlari qaysilar hisoblanadi?",
+    "options": [
+      "Ulushli va ulushsiz mulkchilik turlari hisoblanadi",
+      "Cheklangan va cheksiz mulkchilik turlari deyiladi",
+      "Davlat va xususiy mulkchilik turlari hisoblanadi",
+      "Vaqtinchalik va doimiy mulkchilik turlari deyiladi"
+    ],
+    "answer": "Ulushli va ulushsiz mulkchilik turlari hisoblanadi"
+  },
+  {
+    "q": "Ulushli birgalikdagi mulkchilik turida mulkdorlar qanday huquqiy holatga ega bo'ladilar?",
+    "options": [
+      "Mulkda huquqsiz holatda qolib ketadilar",
+      "Mulkka nisbatan ulushlarga ega bo'ladilar",
+      "Foydalanish huquqisiz mas'uliyat oladilar",
+      "Haq to'lash majburiyatidan ozod bo'ladilar"
+    ],
+    "answer": "Mulkka nisbatan ulushlarga ega bo'ladilar"
+  },
+  {
+    "q": "Ulushsiz birgalikdagi mulkchilik shakli ko'pincha qaysi mulkiy munosabatda uchraydi?",
+    "options": [
+      "Aksiyadorlik jamiyatining korporativ mol-mulkida uchraydi",
+      "Er va xotinning nikoh davridagi oilaviy mol-mulkida",
+      "Davlat korxonasining balansidagi asosiy mulkida uchraydi",
+      "Fermer xo'jaligining ishlab chiqarish binolarida uchraydi"
+    ],
+    "answer": "Er va xotinning nikoh davridagi oilaviy mol-mulkida"
+  },
+  {
+    "q": "Islohotlarga ko'ra tuman hokimlari tomonidan yer ajratish to'xtatilib qanday tizim yo'lga qo'yildi?",
+    "options": [
+      "Auksion orqali ajratish yo'lga qo'yildi",
+      "To'g'ridan-to'g'ri berish tizimi qurildi",
+      "Og'zaki qarorlar berish yo'li tanlandi",
+      "Tanlov ko'rgazmalari o'tkazish yo'li"
+    ],
+    "answer": "Auksion orqali ajratish yo'lga qo'yildi"
+  },
+  {
+    "q": "Qishloq xo'jaligiga mo'ljallangan yerlarni ijaraga berish qanday tartibda amalga oshirilmoqda?",
+    "options": [
+      "Ochiq elektron tanlov orqali amalga oshiriladi",
+      "Yopiq idoralararo buyruq orqali bajariladi",
+      "Tuman hokimining shaxsiy qarori bilan bajariladi",
+      "Vazirlikning maxsus ruxsatnomasi asosida beriladi"
+    ],
+    "answer": "Ochiq elektron tanlov orqali amalga oshiriladi"
+  },
+  {
+    "q": "Yer uchastkalaridan maqsadsiz foydalanganlikni aniqlash mas'uliyati qaysi organga yuklatilgan?",
+    "options": [
+      "Tuman Qurilish hamda arxitektura bo'limi mas'uliga",
+      "Ekologiya hamda atrof-muhitni muhofaza qilishga",
+      "Davlat soliq qo'mitasi huzuridagi Kadastr agentligiga",
+      "Moliya vazirligi nazorat inspeksiyasi xodimiga"
+    ],
+    "answer": "Davlat soliq qo'mitasi huzuridagi Kadastr agentligiga"
+  },
+  {
+    "q": "Kadastr agentligi maqsadsiz foydalanilgan yer uchastkasiga nisbatan qanday chora ko'radi?",
+    "options": [
+      "Ma'muriy jarima solib yerini o'zida qoldiradi",
+      "Yerning toifasini zudlik bilan o'zgartirib beradi",
+      "Ogohlantirish xati berib ishni yopib qo'yadi",
+      "Huquqni bekor qilish haqida sudga da'vo kiritadi"
+    ],
+    "answer": "Huquqni bekor qilish haqida sudga da'vo kiritadi"
+  },
+  {
+    "q": "Nogironligi bo'lgan shaxslarning auksiondan yer sotib olish xarajatlari kim tomonidan qoplanadi?",
+    "options": [
+      "Shaxsiy jamg'armalari hisobidan",
+      "Tijorat banklari kreditlari bilan",
+      "Xayriya jamg'armasi mablag'lari",
+      "Davlat tomonidan qoplab beriladi"
+    ],
+    "answer": "Davlat tomonidan qoplab beriladi"
+  },
+  {
+    "q": "Yangi tahrirdagi Konstitutsiyaning qaysi moddasida yer va tabiiy resurslar umummilliy boylik deb belgilangan?",
+    "options": [
+      "45-moddasida mustahkamlab qo'yilgan",
+      "68-moddasida mustahkamlab qo'yilgan",
+      "82-moddasida mustahkamlab qo'yilgan",
+      "110-moddasida mustahkamlab qo'yilgan"
+    ],
+    "answer": "68-moddasida mustahkamlab qo'yilgan"
+  },
+  {
+    "q": "Ipoteka so'zi kelib chiqishiga ko'ra yunoncha qaysi so'zdan olingan va nimani anglatadi?",
+    "options": [
+      "Systeme so'zidan olingan bo'lib yaxlit deganidir",
+      "Polis so'zidan olingan bo'lib shahar deganidir",
+      "Nomos so'zidan olingan bo'lib qonun deganidir",
+      "Hypotheke so'zidan olingan bo'lib garov deganidir"
+    ],
+    "answer": "Hypotheke so'zidan olingan bo'lib garov deganidir"
+  },
+  {
+    "q": "Ipoteka kreditining asosiy huquqiy va iqtisodiy mohiyati nimadan iborat hisoblanadi?",
+    "options": [
+      "Ko'chmas mulk garovi evaziga beriladigan kreditdir",
+      "Qimmatbaho buyumlar garovi evaziga beriladigan qarz",
+      "Kafil shaxslar kafolati bilan beriladigan qarzdir",
+      "Qimmatli qog'ozlar evaziga beriladigan qarzdir"
+    ],
+    "answer": "Ko'chmas mulk garovi evaziga beriladigan kreditdir"
+  },
+  {
+    "q": "Har oy bir xil miqdorda to'lov amalga oshiriladigan ipoteka krediti turi qanday nomlanadi?",
+    "options": [
+      "Differensial kredit turi deb ataladi",
+      "Tijorat ipotekasi turi deb ataladi",
+      "Annuitet kredit turi deb ataladi",
+      "Subsidiyali ipoteka turi deb ataladi"
+    ],
+    "answer": "Annuitet kredit turi deb ataladi"
+  },
+  {
+    "q": "Har oy to'lov miqdori kamayib boradigan ipoteka krediti turi qanday nomlanadi?",
+    "options": [
+      "Annuitet kredit turi deb ataladi",
+      "Imtiyozli kredit turi deb ataladi",
+      "Differensial kredit turi deb ataladi",
+      "Kombinatsiyalangan ipoteka kredit turi deyiladi"
+    ],
+    "answer": "Differensial kredit turi deb ataladi"
+  },
+  {
+    "q": "Ipoteka krediti olish uchun sotib olinayotgan uy narxining kamida necha foizi jamg'arilishi kerak?",
+    "options": [
+      "5 foizi miqdorida dastlabki to'lov",
+      "30 foizi miqdorida dastlabki to'lov",
+      "50 foizi miqdorida dastlabki to'lov",
+      "15 foizi miqdorida dastlabki to'lov"
+    ],
+    "answer": "15 foizi miqdorida dastlabki to'lov"
+  },
+  {
+    "q": "Ipoteka krediti olish uchun murojaat qiluvchi fuqarolarning yoshi qanday chegaralangan?",
+    "options": [
+      "25 yoshdan 50 yoshgacha belgilangan",
+      "16 yoshdan 70 yoshgacha belgilangan",
+      "21 yoshdan 55 yoshgacha belgilangan",
+      "18 yoshdan 65 yoshgacha belgilangan"
+    ],
+    "answer": "18 yoshdan 65 yoshgacha belgilangan"
+  },
+  {
+    "q": "Viloyatlar uchun imtiyozli ipoteka kreditining maksimal summasi qancha miqdorda belgilangan?",
+    "options": [
+      "416,50 million so'mdan ortiq bo'lmagan",
+      "200,00 million so'mdan ortiq bo'lmagan",
+      "327,25 million so'mdan ortiq bo'lmagan",
+      "150,00 million so'mdan ortiq bo'lmagan"
+    ],
+    "answer": "327,25 million so'mdan ortiq bo'lmagan"
+  },
+  {
+    "q": "Ipoteka krediti hisobiga ko'chmas mulk sotib olayotganda qaysi sug'urta turi majburiy hisoblanadi?",
+    "options": [
+      "Uy-joy ko'chmas mulk sug'urtasi majburiydir",
+      "Shaxsiy hayotni sug'urtalash majburiydir",
+      "Transport vositasini sug'urtalash kerak",
+      "Tibbiy sug'urta polisi bo'ladi deb ko'rsatilgan"
+    ],
+    "answer": "Uy-joy ko'chmas mulk sug'urtasi majburiydir"
+  },
+  {
+    "q": "Qonunchilikka kiritilgan o'zgartirishga ko'ra garov xati qanday qimmatli qog'oz turiga kiradi?",
+    "options": [
+      "Emissiyaviy ulushli qimmatli qog'oz turiga",
+      "Egasining nomi yozilmagan qimmatli qog'ozga",
+      "Davlat tomonidan chiqarilgan obligatsiyaga",
+      "Nomi yozilgan noemissiyaviy qimmatli qog'ozga"
+    ],
+    "answer": "Nomi yozilgan noemissiyaviy qimmatli qog'ozga"
+  },
+  {
+    "q": "Elektron garov xati qaysi axborot tizimi orqali to'ldirilib rasmiylashtiriladi?",
+    "options": [
+      "Davlat soliq qo'mitasi rasmiy sahifasi",
+      "Markaziy bankning elektron tizimi orqali",
+      "Kadastr agentligining ichki dasturida",
+      "Yagona interaktiv davlat xizmatlari portali"
+    ],
+    "answer": "Yagona interaktiv davlat xizmatlari portali"
+  },
+  {
+    "q": "Elektron garov xatini saqlash va unga bo'lgan huquqlar hisobi qaysi tashkilotda yuritiladi?",
+    "options": [
+      "Tijorat banklarining filiallarida deb ko'rsatilgan",
+      "Notarial idoralarning arxiv xonalarida",
+      "Qimmatli qog'ozlar markaziy depozitariysi AJda",
+      "Tuman hokimliklarining moliya bo'limida"
+    ],
+    "answer": "Qimmatli qog'ozlar markaziy depozitariysi AJda"
+  },
+  {
+    "q": "Elektron garov xatiga o'zgartirish kiritish qanday tartibda amalga oshiriladi?",
+    "options": [
+      "Notariusga borib og'zaki tarzda ariza berish",
+      "Tijorat bankiga rasmiy yozma xat yuborish",
+      "Tuman hokimining maxsus qarorini olish",
+      "YAIDXPda qo'shimcha kelishuv shaklini to'ldirish"
+    ],
+    "answer": "YAIDXPda qo'shimcha kelishuv shaklini to'ldirish"
+  },
+  {
+    "q": "Qarzdor o'z huquqlarini tasdiqlash uchun elektron garov xati bo'yicha qanday hujjat talab qilishi mumkin?",
+    "options": [
+      "Tijorat bankidan berilgan ma'lumotnomani",
+      "Notarius tasdiqlagan guvohnoma varaqasini",
+      "Soliq idorasidan berilgan kvitansiyani",
+      "Depo hisobvarag'idan berilgan ko'chirmani"
+    ],
+    "answer": "Depo hisobvarag'idan berilgan ko'chirmani"
+  },
+  {
+    "q": "Elektron garov xatiga doir huquqlar oluvchiga qaysi paytdan e'tiboran o'tadi?",
+    "options": [
+      "Shartnoma imzolangan kunning o'zidanoq",
+      "Depo hisobvarag'iga yozuv kiritilgan paytdan",
+      "Garov puli bankka kelib tushgan vaqtdan",
+      "Sud qarori kuchga kirgan kundan e'tiboran"
+    ],
+    "answer": "Depo hisobvarag'iga yozuv kiritilgan paytdan"
+  },
+  {
+    "q": "Qimmatli qog'ozlar bozorining iqtisodiyotdagi hal qiluvchi asosiy vazifasi nimadan iborat?",
+    "options": [
+      "Moliyaviy resurslarni samarali qayta taqsimlash",
+      "Tashqi savdo bojlarini undirish hamda to'lash",
+      "Davlat budjeti xarajatlarini nazorat qilish",
+      "Pul belgilarining emissiyasini oshirib borish"
+    ],
+    "answer": "Moliyaviy resurslarni samarali qayta taqsimlash"
+  },
+  {
+    "q": "Kompaniyaning boshqaruv organlari va aksiyadorlari munosabatlarini tartibga soluvchi tizim nima deyiladi?",
+    "options": [
+      "Ma'muriy boshqaruv tizimi deyiladi",
+      "Korporativ boshqaruv tizimi deyiladi",
+      "Moliya-kredit tizimi deb ataladi",
+      "Monopoliyaga qarshi tizim deyiladi"
+    ],
+    "answer": "Korporativ boshqaruv tizimi deyiladi"
+  },
+  {
+    "q": "Ipoteka munosabatlariga elektron garov xatini joriy etish qaysi yilgi Qonun bilan kiritildi?",
+    "options": [
+      "2024-yilgi Qonun bilan kiritildi",
+      "2018-yilgi Qonun bilan kiritildi",
+      "2020-yilgi Qonun bilan kiritildi",
+      "2015-yilgi Qonun bilan kiritildi"
+    ],
+    "answer": "2024-yilgi Qonun bilan kiritildi"
+  },
+  {
+    "q": "Garov xatlarining berilishi qimmatli qog'ozlar qonunchiligiga ko'ra nima hisoblanmaydi?",
+    "options": [
+      "Bitim tuzish deb hisoblanmaydi",
+      "Garovga qo'yish deb hisoblanmaydi",
+      "Majburiyat olish deb hisoblanmaydi",
+      "Emissiya qilish deb hisoblanmaydi"
+    ],
+    "answer": "Emissiya qilish deb hisoblanmaydi"
+  },
+  {
+    "q": "Majburiyat to'liq bajarilganda bekor qilingan hujjatli garov xatining yuziga qanday muhr bosiladi?",
+    "options": [
+      "Haqiqiy emas degan muhr bosiladi",
+      "Bekor qilindi degan muhr bosiladi",
+      "Qarz uzilgan degan muhr bosiladi",
+      "Topshirildi degan muhr bosiladi"
+    ],
+    "answer": "Bekor qilindi degan muhr bosiladi"
+  },
+  {
+    "q": "Servitut so'zi lotin tilidan tarjima qilinganda qanday ma'noni anglatadi?",
+    "options": [
+      "Teng huquqlilik degan ma'noni anglatadi",
+      "Bo'ysinuvchi holat degan ma'noni anglatadi",
+      "Mustaqillik degan ma'noni anglatadi",
+      "Egalik qilish degan ma'noni anglatadi"
+    ],
+    "answer": "Bo'ysinuvchi holat degan ma'noni anglatadi"
+  },
+  {
+    "q": "O'zganing yer uchastkasidan cheklangan tarzda foydalanish huquqi yer huquqida qanday ataladi?",
+    "options": [
+      "Ipoteka huquqi deb ataladi",
+      "Auksion huquqi deb ataladi",
+      "Servitut huquqi deb ataladi",
+      "Rekultivatsiya huquqi deyiladi"
+    ],
+    "answer": "Servitut huquqi deb ataladi"
+  },
+  {
+    "q": "O'zbekiston Respublikasi Yer kodeksining qaysi moddasida servitut belgilash tartibi ko'rsatilgan?",
+    "options": [
+      "15-moddasida belgilab qo'yilgan",
+      "45-moddasida belgilab qo'yilgan",
+      "30-moddasida belgilab qo'yilgan",
+      "60-moddasida belgilab qo'yilgan"
+    ],
+    "answer": "30-moddasida belgilab qo'yilgan"
+  },
+  {
+    "q": "Servitut ishtirokchilarining tarkibiga qaysi sub'ektlar kirishi qonunda belgilab qo'yilgan?",
+    "options": [
+      "Tuman hokimligi, vakillar hamda bank xodimlari",
+      "Sud ijrochilari, mas'ullar hamda advokatlar",
+      "Qurilish tashkiloti hamda arxitektorlari deb ko'rsatilgan",
+      "Yer egalari, foydalanuvchilar va manfaatdor shaxslar"
+    ],
+    "answer": "Yer egalari, foydalanuvchilar va manfaatdor shaxslar"
+  },
+  {
+    "q": "Jamoat ehtiyojlari uchun ommaviy servitut qaysi mansabdor shaxs qarori bilan belgilanadi?",
+    "options": [
+      "Tuman soliq inspeksiyasi boshlig'i qarori bilan",
+      "Mahalla fuqarolar yig'ini raisi qarori bilan",
+      "Qishloq xo'jaligi vaziri o'rinbosari qarori bilan",
+      "Viloyat va Toshkent shahar hokimi qarori bilan"
+    ],
+    "answer": "Viloyat va Toshkent shahar hokimi qarori bilan"
+  },
+  {
+    "q": "Yer uchastkasiga nisbatan tuziladigan servitut to'g'risidagi shartnoma qanday shaklda bo'lishi shart?",
+    "options": [
+      "Yozma shaklda tuzilishi shart",
+      "Og'zaki shaklda tuzilishi shart",
+      "Elektron pochta xati shaklida",
+      "Notarial tasdiqsiz oddiy og'zaki"
+    ],
+    "answer": "Yozma shaklda tuzilishi shart"
+  },
+  {
+    "q": "Servitut to'g'risidagi shartnomada yer uchastkasining qaysi kodi ko'rsatilishi shart hisoblanadi?",
+    "options": [
+      "Pochta indeksi ko'rsatilishi shart",
+      "Inventar raqami ko'rsatilishi shart",
+      "Hisobvaraq kodi ko'rsatilishi shart",
+      "Kadastr raqami ko'rsatilishi shart"
+    ],
+    "answer": "Kadastr raqami ko'rsatilishi shart"
+  },
+  {
+    "q": "Servitut to'g'risidagi shartnoma qonunchilikka ko'ra qanday majburiy tartib-taomildan o'tadi?",
+    "options": [
+      "Gazeta sahifasida e'lon qilinishi lozim",
+      "Bank depozitiga topshirilishi lozim",
+      "Tuman kengashida muhokama qilinishi lozim",
+      "Davlat ro'yxatidan o'tkazilishi lozim"
+    ],
+    "answer": "Davlat ro'yxatidan o'tkazilishi lozim"
+  },
+  {
+    "q": "Servitut belgilanishi yer egasiga nisbatan qanday huquqiy oqibat tug'dirmaydi?",
+    "options": [
+      "Haq undirish huquqini darhol bekor qiladi",
+      "Sudga murojaat qilish huquqini yo'qotadi",
+      "Egalik va foydalanish huquqidan mahrum etmaydi",
+      "Yer solig'ini to'lashdan ozod etib qo'yadi"
+    ],
+    "answer": "Egalik va foydalanish huquqidan mahrum etmaydi"
+  },
+  {
+    "q": "Yer uchastkasiga bo'lgan huquq boshqa shaxsga o'tganda servitutning taqdiri qanday bo'ladi?",
+    "options": [
+      "O'z-o'zidan bekor bo'lib ketadi",
+      "Tuman hokimida qayta ko'riladi",
+      "O'z huquqiy kuchini saqlab qoladi",
+      "Yangi shartnoma tuzishni talab qiladi"
+    ],
+    "answer": "O'z huquqiy kuchini saqlab qoladi"
+  },
+  {
+    "q": "Servitut huquqi mustaqil ravishda qanday bitimlar predmeti bo'la olmaydi?",
+    "options": [
+      "Oldi-sotdi, hadya va garov predmeti",
+      "Servitut shartnomasi va ilovasi predmeti",
+      "Davlat ro'yxati va hisobi predmeti",
+      "Sud muhokamasi va da'vosi predmeti"
+    ],
+    "answer": "Oldi-sotdi, hadya va garov predmeti"
+  },
+  {
+    "q": "Servitutdan uzluksiz ravishda necha yil foydalanilmaganda u bekor qilinishi mumkin?",
+    "options": [
+      "Bir yil foydalanilmagan vaqtda",
+      "Kamida uch yil foydalanilmaganda",
+      "Besh yil foydalanilmagan vaqtda",
+      "O'n yil foydalanilmagan vaqtda"
+    ],
+    "answer": "Kamida uch yil foydalanilmaganda"
+  },
+  {
+    "q": "Ommaviy servitut belgilash haqidagi murojaatni qaysi sub'ektlar kiritishga haqlidir?",
+    "options": [
+      "Manfaatdor tashkilotlar kiritishi mumkin",
+      "Ayrim jismoniy shaxslar kiritadi",
+      "Xorijiy kompaniyalar kiritadi deb ko'rsatilgan",
+      "Notarial idoralar kiritadi deb ko'rsatilgan"
+    ],
+    "answer": "Manfaatdor tashkilotlar kiritishi mumkin"
+  },
+  {
+    "q": "Sug'oriladigan yerlarda ommaviy servitut belgilash qaysi vazirliklar bilan kelishiladi?",
+    "options": [
+      "Moliya hamda Iqtisodiyot vazirliklari bilan",
+      "Adliya hamda Ichki ishlar vazirliklari bilan",
+      "Qishloq xo'jaligi va Suv xo'jaligi vazirliklari",
+      "Sog'liqni saqlash va Sport vazirliklari bilan"
+    ],
+    "answer": "Qishloq xo'jaligi va Suv xo'jaligi vazirliklari"
+  },
+  {
+    "q": "Ommaviy servitut belgilash to'g'risidagi qaror yerda qanday ishlarni olib borish huquqini bermaydi?",
+    "options": [
+      "Qurilish-montaj ishlarini amalga oshirish",
+      "Piyoda o'tish hamda harakatlanish ishlarini",
+      "Muhandislik tarmoqlarini ko'zdan kechirishni",
+      "Geodesik suratga olish ishlarini bajarishni"
+    ],
+    "answer": "Qurilish-montaj ishlarini amalga oshirish"
+  },
+  {
+    "q": "Servitut uchun to'lanadigan haq miqdori qanday summadan kam bo'lmasligi kerak?",
+    "options": [
+      "Baza hisoblash miqdorining yarim qismidan",
+      "Baza hisoblash miqdorining o'n baravaridan",
+      "Yer solig'i yoki ijara haqi summasidan",
+      "Yer uchastkasining amaldagi bozor bahosidan"
+    ],
+    "answer": "Yer solig'i yoki ijara haqi summasidan"
+  },
+  {
+    "q": "Qaysi holda servitut uchun haq undirilmasdan tekin amalga oshirilishi mumkin?",
+    "options": [
+      "Xususiy do'kon qurish uchun berilganda",
+      "Tunnellarda avtomobil yo'llari qurilganda",
+      "Fermer xo'jaligi yeri orqali o'tilganda",
+      "Sanoat korxonasi ombori joylashganda"
+    ],
+    "answer": "Tunnellarda avtomobil yo'llari qurilganda"
+  },
+  {
+    "q": "Servitutni bekor qilish bo'yicha kelishuvga erishilmaganda masala qanday hal etiladi?",
+    "options": [
+      "Tuman soliq inspeksiyasi qarori bilan",
+      "Kompaniya direktorining shaxsiy buyrug'i bilan",
+      "Kadastr muhandisining xulosasi bilan",
+      "Sud tartibida ko'rib hal etiladi"
+    ],
+    "answer": "Sud tartibida ko'rib hal etiladi"
+  },
+  {
+    "q": "Aholi punktlari yerlari respublika foydalaniladigan yer fondining necha foizini tashkil etadi?",
+    "options": [
+      "0,50 foizini tashkil etadi",
+      "5,50 foizini tashkil etadi",
+      "12,0 foizini tashkil etadi",
+      "2,80 foizini tashkil etadi"
+    ],
+    "answer": "0,50 foizini tashkil etadi"
+  },
+  {
+    "q": "Shaharsozlik kodeksining 9-moddasiga muvofiq aholi punktlari qanday asosiy turlarga bo'linadi?",
+    "options": [
+      "Sanoat hamda dehqonchilik punktlariga",
+      "Tog'li hamda voha aholi punktlariga",
+      "Shahar va qishloq aholi punktlariga",
+      "Markaziy hamda chekka aholi punktlariga"
+    ],
+    "answer": "Shahar va qishloq aholi punktlariga"
+  },
+  {
+    "q": "Aholisi soni bir milliondan ortiq bo'lgan shahar aholi punkti qanday toifaga kiradi?",
+    "options": [
+      "Yirik aholi punkti toifasiga",
+      "Katta aholi punkti toifasiga",
+      "O'rtacha aholi punkti toifasiga",
+      "Eng yirik aholi punkti toifasiga"
+    ],
+    "answer": "Eng yirik aholi punkti toifasiga"
+  },
+  {
+    "q": "Aholisi soni ikki yuz ellik mingdan bir milliongacha bo'lgan shahar qaysi toifaga mansub?",
+    "options": [
+      "Eng yirik aholi punkti toifasiga",
+      "Yirik aholi punkti toifasiga",
+      "Katta aholi punkti toifasiga",
+      "Kichik aholi punkti toifasiga"
+    ],
+    "answer": "Yirik aholi punkti toifasiga"
+  },
+  {
+    "q": "Aholisi soni yuz mingdan ikki yuz ellik minggacha bo'lgan shahar qanday toifaga kiradi?",
+    "options": [
+      "O'rtacha aholi punkti toifasiga",
+      "Yirik aholi punkti toifasiga",
+      "Kichik aholi punkti toifasiga",
+      "Katta aholi punkti toifasiga"
+    ],
+    "answer": "Katta aholi punkti toifasiga"
+  },
+  {
+    "q": "Aholisi soni ellik mingdan yuz minggacha kishidan iborat shahar qanday toifaga mansub?",
+    "options": [
+      "Katta aholi punkti toifasiga",
+      "O'rtacha aholi punkti toifasiga",
+      "Kichik aholi punkti toifasiga",
+      "Yirik aholi punkti toifasiga"
+    ],
+    "answer": "O'rtacha aholi punkti toifasiga"
+  },
+  {
+    "q": "Aholisi soni ellik minggacha kishidan iborat bo'lgan shahar qaysi toifaga kiritiladi?",
+    "options": [
+      "O'rtacha aholi punkti toifasiga",
+      "Kichik aholi punkti toifasiga",
+      "Katta aholi punkti toifasiga",
+      "Qishloq aholi punkti toifasiga"
+    ],
+    "answer": "Kichik aholi punkti toifasiga"
+  },
+  {
+    "q": "Qishloq aholi punktlarida aholisi besh mingdan ortiq kishi bo'lgan joy qanday ataladi?",
+    "options": [
+      "Katta qishloq aholi punkti deyiladi",
+      "O'rtacha qishloq aholi punkti deyiladi",
+      "Kichik qishloq aholi punkti deyiladi",
+      "Yirik qishloq aholi punkti deyiladi"
+    ],
+    "answer": "Yirik qishloq aholi punkti deyiladi"
+  },
+  {
+    "q": "Aholi punktini shahar toifasiga o'tkazish qaysi yuqori davlat organi qaroriga binoan bajariladi?",
+    "options": [
+      "Tuman xalq deputatlari Kengashi qarori bilan",
+      "Viloyat Qurilish boshqarmasi buyrug'i bilan",
+      "Davlat soliq qo'mitasi qarori bilan deb ko'rsatilgan",
+      "O'zbekiston Respublikasi Oliy Majlisi qarori bilan"
+    ],
+    "answer": "O'zbekiston Respublikasi Oliy Majlisi qarori bilan"
+  },
+  {
+    "q": "Aholi punktlarini posyolkalar toifasiga kiritish qaysi hokimlikning qarori asosida amalga oshiriladi?",
+    "options": [
+      "Tuman hokimining shaxsiy qarori bilan",
+      "Viloyat hokimligining qarori asosida",
+      "Qishloq fuqarolar yig'ini qarori bilan",
+      "Vazirlar Mahkamasi qarori asosida"
+    ],
+    "answer": "Viloyat hokimligining qarori asosida"
+  },
+  {
+    "q": "Aholi punktlarini qishloq toifasiga kiritish kimning qaroriga asosan amalga oshiriladi?",
+    "options": [
+      "Viloyat hokimining qaroriga asosan",
+      "Oliy Majlis qaroriga asosan",
+      "Vazirning shaxsiy qaroriga asosan belgilangan",
+      "Tuman hokimining qaroriga asosan"
+    ],
+    "answer": "Viloyat hokimining qaroriga asosan"
+  },
+  {
+    "q": "Shaharlarning tashqi chegaralarini belgilash qaysi tasdiqlangan hujjatlar asosida bajariladi?",
+    "options": [
+      "Shaharsozlik bosh rejalari asosida",
+      "Ichki xo'jalik shartnomalari asosida",
+      "Notarial dalolatnomalar asosida",
+      "Soliq deklaratsiyalari asosida"
+    ],
+    "answer": "Shaharsozlik bosh rejalari asosida"
+  },
+  {
+    "q": "Qishloq aholi punktlarining tashqi chegaralari qaysi hujjatlarga ko'ra belgilanadi?",
+    "options": [
+      "Ichki xo'jalik yer tuzish hujjatlariga",
+      "Shaharsozlik bosh rejalariga ko'ra",
+      "Viloyat byudjeti smetalariga ko'ra",
+      "Sanoat qurilishi loyihalariga ko'ra"
+    ],
+    "answer": "Ichki xo'jalik yer tuzish hujjatlariga"
+  },
+  {
+    "q": "Aholi punktlarining umumiy foydalanishdagi yerlari yuridik shaxslarga qanday beriladi?",
+    "options": [
+      "Xususiy mulk qilib sotib beriladi",
+      "Biriktirib qo'yilmaydi hamda berilmaydi",
+      "Doimiy egalik qilishga biriktiriladi",
+      "Meros qilib qoldiriladigan qilib beriladi"
+    ],
+    "answer": "Biriktirib qo'yilmaydi hamda berilmaydi"
+  },
+  {
+    "q": "Umumiy foydalanishdagi yerlarda vaqtincha foydalanish uchun qanday inshootlar qurishga ruxsat beriladi?",
+    "options": [
+      "Ko'p qavatli turar-joy bino majmualari",
+      "Yirik sanoat va ishlab chiqarish zavodlari",
+      "Harbiy omborxonalar va poligonlar",
+      "Yengil savdo chodirlari va do'konchalar"
+    ],
+    "answer": "Yengil savdo chodirlari va do'konchalar"
+  },
+  {
+    "q": "Yer kodeksining 22-moddasiga ko'ra binoga mulk huquqi o'tsa yer huquqi qanday o'zgaradi?",
+    "options": [
+      "Yerga bo'lgan huquq bekor qilinadi",
+      "Yerga egalik qilish huquqi ham o'tadi",
+      "Yer zaxira fondiga qaytarib olinadi",
+      "Yer huquqi ochiq auksionga qo'yiladi"
+    ],
+    "answer": "Yerga egalik qilish huquqi ham o'tadi"
+  },
+  {
+    "q": "O'rmonchilik fani qanday ikki asosiy qismga bo'linib o'rganiladi?",
+    "options": [
+      "O'rmonshunoslik va amaliy o'rmonchilikka",
+      "O'rmon geodeziyasi va xaritasiga",
+      "O'rmon ekologiyasi va iqtisodiga",
+      "O'rmon muhofazasi va davlat nazoratiga"
+    ],
+    "answer": "O'rmonshunoslik va amaliy o'rmonchilikka"
+  },
+  {
+    "q": "O'zbekistonning tog' mintaqasidagi o'rmonlarni tashkil etuvchi asosiy daraxt turi qaysi?",
+    "options": [
+      "Qarag'ay daraxti turi hisoblanadi",
+      "Eman daraxti turi hisoblanadi",
+      "Archa daraxti turi hisoblanadi",
+      "Qayin daraxti turi hisoblanadi"
+    ],
+    "answer": "Archa daraxti turi hisoblanadi"
+  },
+  {
+    "q": "Qumli-cho'l mintaqasida o'rmonzorlarning 70 foizini qaysi o'simlik turlari tashkil etadi?",
+    "options": [
+      "Chinor va terak daraxt turlari",
+      "Archa va qarag'ay daraxt turlari",
+      "Saksavul va boshqa cho'l butalari",
+      "Yong'oq va bodom daraxt turlari"
+    ],
+    "answer": "Saksavul va boshqa cho'l butalari"
+  },
+  {
+    "q": "Daryolar bo'yida va yaqinida joylashgan turangil hamda tol daraxtzorlari qanday ataladi?",
+    "options": [
+      "Archazor o'rmonlari deb ataladi",
+      "Cho'l o'rmonlari deb ataladi",
+      "Ixotazor o'rmonlari deyiladi",
+      "To'qayzor o'rmonlari deb ataladi"
+    ],
+    "answer": "To'qayzor o'rmonlari deb ataladi"
+  },
+  {
+    "q": "O'zbekiston Respublikasining O'rmon to'g'risidagi Qonuni qaysi yili qabul qilingan?",
+    "options": [
+      "1992-yil 10-yanvarda qabul qilingan",
+      "2005-yil 20-dekabrda qabul qilingan",
+      "2010-yil 5-mayda qabul qilingan",
+      "1999-yil 15-aprelda qabul qilingan"
+    ],
+    "answer": "1999-yil 15-aprelda qabul qilingan"
+  },
+  {
+    "q": "O'rmon fondi yerlari mamlakatimiz foydalaniladigan yer fondining necha foizini tashkil qiladi?",
+    "options": [
+      "26,78 foizini tashkil etadi",
+      "5,50 foizini tashkil etadi",
+      "12,10 foizini tashkil etadi",
+      "45,00 foizini tashkil etadi"
+    ],
+    "answer": "26,78 foizini tashkil etadi"
+  },
+  {
+    "q": "Yer kodeksining qaysi moddasida o'rmon xo'jaligi ehtiyojlari uchun berilgan yerlar o'rmon fondidir?",
+    "options": [
+      "76-moddasida ko'rsatib o'tilgan",
+      "20-moddasida ko'rsatib o'tilgan",
+      "45-moddasida ko'rsatib o'tilgan",
+      "90-moddasida ko'rsatib o'tilgan"
+    ],
+    "answer": "76-moddasida ko'rsatib o'tilgan"
+  },
+  {
+    "q": "Qaysi ixota daraxtzorlari va maydonlar o'rmon fondi yerlari tarkibiga kiritilmaydi?",
+    "options": [
+      "Davlat o'rmon xo'jaligining yerlari",
+      "Zaxira yerlari toifasiga kiritiladi",
+      "O'rmon xo'jaligi maydonidagi yerlar",
+      "Qishloq xo'jaligi yerlaridagi ixotazorlar"
+    ],
+    "answer": "Qishloq xo'jaligi yerlaridagi ixotazorlar"
+  },
+  {
+    "q": "Temir yo'l va avtomobil yo'llari bo'yidagi ixota daraxtzorlari qanday huquqiy holatga ega?",
+    "options": [
+      "O'rmon fondi tarkibiga kirmaydi",
+      "O'rmon fondining asosiy qismidir",
+      "Zaxira yerlarining muayyan qismidir",
+      "Aholi punktlari yeriga kiradi"
+    ],
+    "answer": "O'rmon fondi tarkibiga kirmaydi"
+  },
+  {
+    "q": "Tomorqa va bog' uchastkalaridagi daraxtlar davlat o'rmon fondiga kiritiladimi?",
+    "options": [
+      "Davlat o'rmon fondiga kiritiladi",
+      "Uch yilga bo'lgan qisqa muddatga",
+      "O'rmon fondi tarkibiga kiritilmaydi",
+      "Suv fondi yerlariga kiritiladi"
+    ],
+    "answer": "O'rmon fondi tarkibiga kiritilmaydi"
+  },
+  {
+    "q": "O'rmon fondi yerlaridan vaqtincha foydalanishning qisqa muddati necha yilgacha belgilanadi?",
+    "options": [
+      "Uch yilgacha bo'lgan muddatga",
+      "Bir oyga bo'lgan muddatga",
+      "O'n yilga bo'lgan muddatga",
+      "Besh yilga mo'ljallangan muddatga"
+    ],
+    "answer": "Uch yilgacha bo'lgan muddatga"
+  },
+  {
+    "q": "O'rmon fondi yerlaridan uzoq muddatli vaqtincha foydalanish necha yilgacha beriladi?",
+    "options": [
+      "O'n yilgacha bo'lgan muddatga",
+      "Uch yilgacha bo'lgan muddatga",
+      "Yigirma yilga bo'lgan muddatga",
+      "Ellik yilga mo'ljallangan muddatga"
+    ],
+    "answer": "O'n yilgacha bo'lgan muddatga"
+  },
+  {
+    "q": "O'rmondan foydalanganlik uchun to'langan haq qaysi budjetga kelib tushadi?",
+    "options": [
+      "Xususiy bank hisobvarag'iga",
+      "Tuman kasaba uyushmasi fondiga",
+      "Davlat budjetiga kelib tushadi",
+      "Notarial idora budjetiga"
+    ],
+    "answer": "Davlat budjetiga kelib tushadi"
+  },
+  {
+    "q": "O'rmon fondi yerlaridagi qaysi maydonlar qishloq xo'jaligi uchun vaqtincha ijaraga berilishi mumkin?",
+    "options": [
+      "Pichanzorlar va o'tloqlar berilishi mumkin",
+      "Daraxtlar qurib qolgan holatda bo'ladi",
+      "Tabiatni muhofaza qilish qo'riqxonalari",
+      "Davlat o'rmon nixolxonalari yerlari"
+    ],
+    "answer": "Pichanzorlar va o'tloqlar berilishi mumkin"
+  },
+  {
+    "q": "Daraxtzorlarning mahsuldorligi, o'rtacha balandligi va yoshini hisobga oluvchi ko'rsatkich nima deyiladi?",
+    "options": [
+      "Bonitet ko'rsatkichi deb ataladi",
+      "To'liqlik ko'rsatkichi deb ataladi",
+      "Zichlik ko'rsatkichi deb ataladi",
+      "Tovarlik ko'rsatkichi deb ataladi"
+    ],
+    "answer": "Bonitet ko'rsatkichi deb ataladi"
+  },
+  {
+    "q": "Yer yuzasining qariyb necha qismini suv qoplagan va bu qatlam qanday ataladi?",
+    "options": [
+      "1/2 qismini va litosfera ataladi",
+      "2/3 qismini va atmosfera ataladi",
+      "4/5 qismini va biosfera ataladi",
+      "3/4 qismini va gidrosfera ataladi"
+    ],
+    "answer": "3/4 qismini va gidrosfera ataladi"
+  },
+  {
+    "q": "Suv tarkibidagi tuz konsentratsiyasi qancha miqdorgacha bo'lganda chuchuk suv deyiladi?",
+    "options": [
+      "1 g/kg gacha bo'lganda chuchuk suv",
+      "10 g/kg gacha bo'lganda chuchuk suv",
+      "25 g/kg gacha bo'lganda chuchuk suv",
+      "35 g/kg gacha bo'lganda chuchuk suv"
+    ],
+    "answer": "1 g/kg gacha bo'lganda chuchuk suv"
+  },
+  {
+    "q": "Suvning vodorod va kisloroddan tarkib topganligini 1783-yilda qaysi olim tasdiqlagan?",
+    "options": [
+      "Ingliz olimi G. Kavendish tasdiqlagan",
+      "Fransuz fizigi Delyuk tasdiqlagan",
+      "Fransuz olimi A. Lavuazye tasdiqlagan",
+      "Rus olimi M. Lomonosov tasdiqlagan"
+    ],
+    "answer": "Ingliz olimi G. Kavendish tasdiqlagan"
+  },
+  {
+    "q": "Suv molekulasida vodorod va kislorod atomlari bog'lari orasidagi burchak qanchaga teng?",
+    "options": [
+      "90 gradusga teng hisoblanadi",
+      "104,5 gradusga teng hisoblanadi",
+      "120 gradusga teng hisoblanadi",
+      "180 gradusga teng hisoblanadi"
+    ],
+    "answer": "104,5 gradusga teng hisoblanadi"
+  },
+  {
+    "q": "Suv fondi yerlari respublika foydalaniladigan yer fondining necha foizini tashkil etadi?",
+    "options": [
+      "1,84 foizini tashkil etadi",
+      "5,20 foizini tashkil etadi",
+      "10,5 foizini tashkil etadi",
+      "0,50 foizini tashkil etadi"
+    ],
+    "answer": "1,84 foizini tashkil etadi"
+  },
+  {
+    "q": "Yer kodeksining qaysi moddasida suv fondi yerlarining ta'rifi berilgan?",
+    "options": [
+      "30-moddasida berib o'tilgan",
+      "50-moddasida berib o'tilgan",
+      "77-moddasida berib o'tilgan",
+      "95-moddasida berib o'tilgan"
+    ],
+    "answer": "77-moddasida berib o'tilgan"
+  },
+  {
+    "q": "Suv bilan qoplangan yerlar deganda qanday muddatda suv tagida bo'lgan yerlar tushuniladi?",
+    "options": [
+      "Turar-joy ko'p qavatli yirik binolari",
+      "Sug'orish davrida bir necha kunda",
+      "Toshqin paytida ikki soat davomida",
+      "Yil davomida doimo yoki ko'p vaqt"
+    ],
+    "answer": "Yil davomida doimo yoki ko'p vaqt"
+  },
+  {
+    "q": "Suv fondi yerlaridan foydalanuvchilar bir vaqtning o'zida yana kim hisoblanadilar?",
+    "options": [
+      "Suvdan foydalanuvchi va suv iste'molchisi",
+      "Yer solig'i to'lovchi korxona vakili",
+      "Qurilish ob'ektining mas'ul pudratchisi",
+      "Mulkni sug'urtalovchi maxsus agenti"
+    ],
+    "answer": "Suvdan foydalanuvchi va suv iste'molchisi"
+  },
+  {
+    "q": "Suv fondi yerlaridagi gidrotexnika inshootlariga qaysi ob'ektlar kiradi?",
+    "options": [
+      "Turar-joy ko'p qavatli binolari",
+      "Lotoklar, quvurlar va to'g'onlar",
+      "Sanoat korxonalari sehlari",
+      "Aholi punktidagi maktab binosi"
+    ],
+    "answer": "Lotoklar, quvurlar va to'g'onlar"
+  },
+  {
+    "q": "Suv fondi yerlarini muhofaza qilish uchun qanday suvlarni oqizish taqiqlanadi?",
+    "options": [
+      "Toza va filtrg'langan ichimlik suvini",
+      "Yog'in suvi zovur ariqlaridagi suvni",
+      "Buloq va soy suvlarini oqizishni",
+      "Ifloslangan oqindi suvlarni oqizish"
+    ],
+    "answer": "Ifloslangan oqindi suvlarni oqizish"
+  },
+  {
+    "q": "Suv fondi yerlaridan foydalanganlik uchun to'lov qanday shaklda to'lanadi?",
+    "options": [
+      "Yer solig'i yoki ijara haqi shaklida",
+      "Qishloq xo'jaligi vazirligi markaziy idorasida",
+      "Notarial idoralar umumiy tasarrufida bo'ladi",
+      "Notarial yig'im shaklida deb ko'rsatilgan"
+    ],
+    "answer": "Yer solig'i yoki ijara haqi shaklida"
+  },
+  {
+    "q": "Fotosintez jarayonida suv qaysi gaz bilan birgalikda organik moddalar hosil qiladi?",
+    "options": [
+      "Azot va geliy gazlari bilan",
+      "Kislorod va azon gazlari bilan",
+      "Karbonat angidrid gazi bilan",
+      "Vodorod sulfid gazi bilan"
+    ],
+    "answer": "Karbonat angidrid gazi bilan"
+  },
+  {
+    "q": "Zaxira yerlarining huquqiy tushunchasi Yer kodeksining qaysi moddasida bayon qilingan?",
+    "options": [
+      "12-moddasida bayon qilingan",
+      "78-moddasida bayon qilingan",
+      "35-moddasida bayon qilingan",
+      "65-moddasida bayon qilingan"
+    ],
+    "answer": "78-moddasida bayon qilingan"
+  },
+  {
+    "q": "Zaxira yerlari mamlakatimiz foydalaniladigan yer fondining necha foizini tashkil etadi?",
+    "options": [
+      "13,68 foizini tashkil etadi",
+      "25,00 foizini tashkil etadi",
+      "3,50 foizini tashkil etadi",
+      "40,00 foizini tashkil etadi"
+    ],
+    "answer": "13,68 foizini tashkil etadi"
+  },
+  {
+    "q": "Zaxira yerlari qaysi davlat hokimiyati organlarining tasarrufida bo'ladi?",
+    "options": [
+      "Tuman va shahar hokimliklari tasarrufida",
+      "Qishloq xo'jaligi vazirligi idorasida",
+      "Notarial idoralar tasarrufida bo'ladi",
+      "Banklar boshqaruv kengashida bo'ladi"
+    ],
+    "answer": "Tuman va shahar hokimliklari tasarrufida"
+  },
+  {
+    "q": "Zaxira yerlari asosan qanday ehtiyojlar uchun egalik va foydalanishga berishga mo'ljallanadi?",
+    "options": [
+      "Harbiy poligonlar qurish uchun",
+      "Oltin konlarini o'zlashtirish uchun",
+      "Shahar sanoat zonalarini kengaytirishga",
+      "Qishloq xo'jaligi ehtiyojlari uchun"
+    ],
+    "answer": "Qishloq xo'jaligi ehtiyojlari uchun"
+  },
+  {
+    "q": "Zaxira yerlarini boshqa yer fondi toifalariga o'tkazish kimlar tomonidan amalga oshiriladi?",
+    "options": [
+      "Tuman soliq inspeksiyasi boshliqlari",
+      "Qishloq fuqarolar yig'ini raislari",
+      "Harbiy harakatlar e'lon qilinganda javobgarlikka",
+      "Viloyat va Toshkent shahar hokimlari"
+    ],
+    "answer": "Viloyat va Toshkent shahar hokimlari"
+  },
+  {
+    "q": "Yerlarni yer fondining bir toifasidan boshqasiga o'tkazish qachon amalga oshiriladi?",
+    "options": [
+      "Er egasi fuqaroligini o'zgartirganda",
+      "Yillik ob-havo harorati oshganda",
+      "Asosiy foydalanish maqsadi o'zgarganda",
+      "Soliq stavkasi miqdori kamayganda"
+    ],
+    "answer": "Asosiy foydalanish maqsadi o'zgarganda"
+  },
+  {
+    "q": "Yerlarni muhofaza qilishning mazmuni va tartibi Yer kodeksining qaysi moddasida belgilangan?",
+    "options": [
+      "25-moddasida belgilab qo'yilgan",
+      "40-moddasida belgilab qo'yilgan",
+      "79-moddasida belgilab qo'yilgan",
+      "99-moddasida belgilab qo'yilgan"
+    ],
+    "answer": "79-moddasida belgilab qo'yilgan"
+  },
+  {
+    "q": "Zaxira yerlarini muhofaza qilishda qaysi salbiy jarayondan himoyalash tadbirlari o'tkaziladi?",
+    "options": [
+      "Suv va shamol eroziyasidan saqlash",
+      "Mahsulot sotish narxini pasaytirish",
+      "Yer servituti tizimi deb nomlanadi",
+      "Bank foizlarini oshirib yuborishdan"
+    ],
+    "answer": "Suv va shamol eroziyasidan saqlash"
+  },
+  {
+    "q": "Zaxira yerlarini tegishli huquqiy me'yorsiz o'zboshimchalik bilan egallash nimaga sabab bo'ladi?",
+    "options": [
+      "O'RQ-500-sonli Qonuni bilan kiritilgan edi",
+      "Hokimiyat mukofotini topshirishga",
+      "Qonunchilikda belgilangan javobgarlikka",
+      "O'RQ-900-sonli Qonuni bilan kiritilgan edi"
+    ],
+    "answer": "Qonunchilikda belgilangan javobgarlikka"
+  },
+  {
+    "q": "Zaxira yerlarining joylashuvi, maydoni va sifati qaysi tizim orqali hisobga olinadi?",
+    "options": [
+      "Statistika qo'mitasi hisoboti orqali",
+      "Mehnat birjasi ro'yxat daftari orqali",
+      "Bojxona deklaratsiyalari bazasi orqali",
+      "Davlat yer kadastri tizimi orqali"
+    ],
+    "answer": "Davlat yer kadastri tizimi orqali"
+  },
+  {
+    "q": "Yer fondidagi o'zgarishlarni muntazam kuzatib borish va baholash tizimi nima deyiladi?",
+    "options": [
+      "Yer kadastri tizimi deb ataladi",
+      "Yer tuzish tizimi deb ataladi",
+      "Yer monitoringi tizimi deb ataladi",
+      "Yer servituti tizimi deb ataladi"
+    ],
+    "answer": "Yer monitoringi tizimi deb ataladi"
+  },
+  {
+    "q": "Zaxira yerlariga oid moddaga o'zgartirish qaysi 2025-yilgi Qonun bilan kiritilgan?",
+    "options": [
+      "O'RQ-500-sonli Qonuni bilan kiritilgan",
+      "O'RQ-1109-sonli Qonuni bilan kiritilgan",
+      "O'RQ-750-sonli Qonuni bilan kiritilgan",
+      "O'RQ-900-sonli Qonuni bilan kiritilgan"
+    ],
+    "answer": "O'RQ-1109-sonli Qonuni bilan kiritilgan"
+  },
+  {
+    "q": "Yangi o'zgartirishga ko'ra zaxira yerlari qanday mulk sifatida davlat ro'yxatidan o'tkaziladi?",
+    "options": [
+      "Xususiy mulk sifatida ro'yxatdan o'tadi",
+      "Jamoa mulki sifatida ro'yxatdan o'tadi",
+      "Davlat mulki sifatida ro'yxatdan o'tadi",
+      "Kooperativ mulk sifatida ro'yxatdan o'tadi"
+    ],
+    "answer": "Davlat mulki sifatida ro'yxatdan o'tadi"
+  },
+  {
+    "q": "Yer huquqi bekor qilinganda u qancha muddatda bo'sh turgan yer sifatida hisobga olinadi?",
+    "options": [
+      "15 kunlik muddatda hisobga olinadi",
+      "3 oylik muddatda hisobga olinadi",
+      "6 oylik muddatda hisobga olinadi",
+      "1 yillik muddatda hisobga olinadi"
+    ],
+    "answer": "15 kunlik muddatda hisobga olinadi"
+  },
+  {
+    "q": "Bo'sh turgan yer uchastkasini hisobga olish qaysi mansabdor shaxs qarori bilan bajariladi?",
+    "options": [
+      "Tuman adliya bo'limi boshlig'i qarori",
+      "Tuman yoki shahar hokimining qarori",
+      "Kadastr agentligi muhandisi qarori",
+      "Mahalla fuqarolar yig'ini raisi qarori"
+    ],
+    "answer": "Tuman yoki shahar hokimining qarori"
+  },
+  {
+    "q": "Zaxira yerlarida qonuniy berilmagan holda qanday faoliyatni amalga oshirish taqiqlanadi?",
+    "options": [
+      "Atrof-muhitni o'rganish ishlarini bajarish",
+      "Topografik suratga olish harakatini qilish",
+      "Yer monitoringi nazorat kuzatuvini o'tkazish",
+      "O'zboshimchalik bilan qurilish olib borish"
+    ],
+    "answer": "O'zboshimchalik bilan qurilish olib borish"
+  },
+  {
+    "q": "Qishloq xo'jaligining tabiiy moslashuvi bo'yicha yerlarni rayonlashtirish Yer kodeksining qaysi moddasida berilgan?",
+    "options": [
+      "5-moddasida bayon qilingan",
+      "25-moddasida bayon qilingan",
+      "40-moddasida bayon qilingan",
+      "11-moddasida bayon qilingan"
+    ],
+    "answer": "11-moddasida bayon qilingan"
+  },
+  {
+    "q": "Yer tuzishning vazifalari va mazmuni O'zbekiston Respublikasi Yer kodeksining qaysi moddasida ko'rsatilgan?",
+    "options": [
+      "12-moddasida ko'rsatib o'tilgan",
+      "18-moddasida ko'rsatib o'tilgan",
+      "30-moddasida ko'rsatib o'tilgan",
+      "55-moddasida ko'rsatib o'tilgan"
+    ],
+    "answer": "12-moddasida ko'rsatib o'tilgan"
+  },
+  {
+    "q": "Yer tuzish turlari bo'yicha qanday uchta asosiy yo'nalishga bo'linib o'rganiladi?",
+    "options": [
+      "Dastlabki, joriy va yakuniy yer tuzish turlariga",
+      "Istiqbolga mo'ljallangan, xo'jaliklararo va ichki xo'jalik",
+      "Mahalliy, viloyat va respublika yer tuzishlariga",
+      "Sanoat, qishloq va shahar yer tuzish turlariga"
+    ],
+    "answer": "Istiqbolga mo'ljallangan, xo'jaliklararo va ichki xo'jalik"
+  },
+  {
+    "q": "Yer tuzish ishlari qaysi davlat organlari va idoralari tomonidan amalga oshiriladi?",
+    "options": [
+      "Moliya vazirligi hamda Davlat soliq inspeksiyasi",
+      "Ichki ishlar vazirligi hamda Mudofaa vazirligi",
+      "Sog'liqni saqlash va Ekologiya vazirliklari",
+      "Qishloq xo'jaligi vazirligi va Kadastr agentligi"
+    ],
+    "answer": "Qishloq xo'jaligi vazirligi va Kadastr agentligi"
+  },
+  {
+    "q": "Xo'jaliklararo yer tuzish loyihalari qaysi mansabdor shaxslar tomonidan tasdiqlanadi?",
+    "options": [
+      "Viloyat va Toshkent shahar hokimi tomonidan",
+      "Tuman soliq inspeksiyasi boshlig'i tomonidan",
+      "Qishloq fuqarolar yig'ini raisi tomonidan",
+      "Kadastr muhandislari maxsus guruhlari tomonidan"
+    ],
+    "answer": "Viloyat va Toshkent shahar hokimi tomonidan"
+  },
+  {
+    "q": "Qishloq xo'jaligi korxonalarining ichki xo'jalik yer tuzish loyihalari kimlar tomonidan tasdiqlanadi?",
+    "options": [
+      "Vazirlar Mahkamasi raisi tomonidan",
+      "Oliy Majlis Senati raisi tomonidan",
+      "Tuman va shahar hokimlari tomonidan",
+      "Viloyat adliya boshqarmasi tomonidan"
+    ],
+    "answer": "Tuman va shahar hokimlari tomonidan"
+  },
+  {
+    "q": "Sug'orilmaydigan yerlarda qurilish obyektlarini joylashtirish loyihasini qaysi hokim tasdiqlaydi?",
+    "options": [
+      "Tuman hokimining birinchi o'rinbosari tasdiqlaydi",
+      "Qishloq fuqarolar yig'ini raisi tasdiqlaydi",
+      "Tuman qurilish bo'limi muhandisi tasdiqlaydi",
+      "Viloyat va Toshkent shahar hokimi tasdiqlaydi"
+    ],
+    "answer": "Viloyat va Toshkent shahar hokimi tasdiqlaydi"
+  },
+  {
+    "q": "Ichki xo'jalik yer tuzish loyihalarining amalga oshirilishi ustidan qanday nazorat olib boriladi?",
+    "options": [
+      "Moliyaviy audit nazorati olib boriladi",
+      "Prokuratura umumiy nazorati olib",
+      "Bojxona tekshiruv nazorati olib",
+      "Mualliflik nazorati olib boriladi"
+    ],
+    "answer": "Mualliflik nazorati olib boriladi"
+  },
+  {
+    "q": "Yer monitoringining huquqiy tushunchasi Yer kodeksining qaysi moddasida belgilangan?",
+    "options": [
+      "2-moddasida belgilab qo'yilgan",
+      "14-moddasida belgilab qo'yilgan",
+      "28-moddasida belgilab qo'yilgan",
+      "60-moddasida belgilab qo'yilgan"
+    ],
+    "answer": "14-moddasida belgilab qo'yilgan"
+  },
+  {
+    "q": "Davlat yer kadastrining ta'rifi va mazmuni Yer kodeksining qaysi moddasida aks etgan?",
+    "options": [
+      "7-moddasida aks ettirilgan",
+      "33-moddasida aks ettirilgan",
+      "80-moddasida aks ettirilgan",
+      "15-moddasida aks ettirilgan"
+    ],
+    "answer": "15-moddasida aks ettirilgan"
+  },
+  {
+    "q": "Davlat yer kadastri respublika bo'yicha qaysi vakolatli organ tomonidan yuritiladi?",
+    "options": [
+      "Kadastr agentligi organlari tomonidan",
+      "Statistika qo'mitasi idoralari tomonidan",
+      "Moliya vazirligi g'aznachiligi tomonidan",
+      "Tijorat banklarining departamenti tomonidan"
+    ],
+    "answer": "Kadastr agentligi organlari tomonidan"
+  },
+  {
+    "q": "Davlat yer kadastrini yuritish ishlari qaysi manba mablag'lari hisobidan bajariladi?",
+    "options": [
+      "Fermerlarning shaxsiy badallari hisobidan",
+      "Davlat budjeti mablag'lari hisobidan",
+      "Tijorat banklari kreditlari evaziga",
+      "Xalqaro grant jamg'armalari hisobidan"
+    ],
+    "answer": "Davlat budjeti mablag'lari hisobidan"
+  },
+  {
+    "q": "Davlat yer kadastri ma'lumotlari qaysi masalani belgilashda majburiy tatbiq etiladi?",
+    "options": [
+      "Kompaniya aksiya bozor narxlarini hisoblashda",
+      "Ishchilarning oylik maoshini to'lashda deb ko'rsatilgan",
+      "Yer uchun to'lanadigan haq miqdorini belgilashda",
+      "Bojxona boj stavkalarini o'rnatishda deb ko'rsatilgan"
+    ],
+    "answer": "Yer uchun to'lanadigan haq miqdorini belgilashda"
+  },
+  {
+    "q": "Xo'jaliklararo yer tuzish loyihalari tasdiqlangach joyning o'zida qanday belgilar bilan ajratiladi?",
+    "options": [
+      "Temir panjarali devorlar o'rnatish bilan",
+      "Belgilangan namunadagi marza belgilari bilan",
+      "Chuqur zovurlar qazib ajratish bilan",
+      "Qizil bo'yoqli chiziqlar tortish bilan"
+    ],
+    "answer": "Belgilangan namunadagi marza belgilari bilan"
+  },
+  {
+    "q": "Qishloq xo'jalik ekinlarini va ko'p yillik dov-daraxtlarni joylashtirish qaysi yer tuzish turiga kiradi?",
+    "options": [
+      "Istiqbolga mo'ljallangan yer tuzish loyihasiga",
+      "Xo'jaliklararo yer tuzish turiga kiradi",
+      "Ichki xo'jalik yer tuzish turiga kiradi",
+      "Mintaqaviy yer tuzish chizmasiga kiradi"
+    ],
+    "answer": "Ichki xo'jalik yer tuzish turiga kiradi"
+  },
+  {
+    "q": "Sanoat, transport, aloqa va mudofaa yerlari mamlakat yer fondining necha foizini tashkil etadi?",
+    "options": [
+      "1,93 foizini tashkil etadi",
+      "10,5 foizini tashkil etadi",
+      "0,50 foizini tashkil etadi",
+      "26,78 foizini tashkil etadi"
+    ],
+    "answer": "1,93 foizini tashkil etadi"
+  },
+  {
+    "q": "Sanoat, transport, aloqa va mudofaa yerlari tushunchasi Yer kodeksining qaysi moddasida berilgan?",
+    "options": [
+      "10-moddasida berib o'tilgan",
+      "34-moddasida berib o'tilgan",
+      "69-moddasida berib o'tilgan",
+      "88-moddasida berib o'tilgan"
+    ],
+    "answer": "69-moddasida berib o'tilgan"
+  },
+  {
+    "q": "Sanoat va transport korxonalariga yer uchastkalari qaysi huquq turi asosida ajratib beriladi?",
+    "options": [
+      "Vaqtinchalik qisqa muddatli ijara asosida",
+      "Doimiy egalik qilish huquqi asosida",
+      "Meros qilib qoldiriladigan umrbod",
+      "Xususiy mulk qilib sotish huquqi asosida"
+    ],
+    "answer": "Doimiy egalik qilish huquqi asosida"
+  },
+  {
+    "q": "Sanoat va omborxona obyektlarini joylashtirishda ularning atrofida qanday zonalar barpo etiladi?",
+    "options": [
+      "Aholi dam olish xiyobonlari zonalari",
+      "Fermer dehqonchilik maydonlari zonalari",
+      "Sanitariya-muhofaza zonalari barpo etiladi",
+      "Erkin iqtisodiy savdo hududi zonalari"
+    ],
+    "answer": "Sanitariya-muhofaza zonalari barpo etiladi"
+  },
+  {
+    "q": "Sanoat obyektlarining sanitariya-muhofaza zonasida qanday bino va inshootlar qurilishi taqiqlanadi?",
+    "options": [
+      "Turar-joy va ta'lim muassasalari binosi",
+      "Omborxona va yordamchi binolar inshooti",
+      "Meros qilib qoldiriladigan umrbod egalik",
+      "Xususiy mulk qilib sotish asosida"
+    ],
+    "answer": "Turar-joy va ta'lim muassasalari binosi"
+  },
+  {
+    "q": "Kuchlanishi 1000 voltgacha bo'lgan havo elektr uzatish liniyasida muhofaza zonasi qancha?",
+    "options": [
+      "10 metr masofadagi yer uchastkasi",
+      "2 metr masofadagi yer uchastkasi",
+      "50 metr masofadagi yer uchastkasi",
+      "100 metr masofadagi yer uchastkasi"
+    ],
+    "answer": "2 metr masofadagi yer uchastkasi"
+  },
+  {
+    "q": "Kuchlanishi 1000 voltgacha bo'lgan yer osti kabel liniyasida muhofaza zonasi qancha?",
+    "options": [
+      "1 metr masofadagi yer uchastkasi",
+      "5 metr masofadagi yer uchastkasi",
+      "15 metr masofadagi yer uchastkasi",
+      "25 metr masofadagi yer uchastkasi"
+    ],
+    "answer": "1 metr masofadagi yer uchastkasi"
+  },
+  {
+    "q": "Elektr uzatishning suv osti kabel liniyalari bo'ylab muhofaza zonasi qancha belgilangan?",
+    "options": [
+      "Har bir tomondan 100 metr masofa",
+      "Har bir tomondan 10 metr masofa",
+      "Har bir tomondan 500 metr masofa",
+      "Har bir tomondan 1 metr masofa"
+    ],
+    "answer": "Har bir tomondan 100 metr masofa"
+  },
+  {
+    "q": "Mudofaa ehtiyojlari uchun ajratib berilgan yerlar asosan qaysi vazirlik ixtiyorida bo'ladi?",
+    "options": [
+      "O'zbekiston Respublikasi Adliya vazirligi",
+      "O'zbekiston Respublikasi Mudofaa vazirligi",
+      "O'zbekiston Respublikasi Moliya vazirligi",
+      "O'zbekiston Respublikasi Qurilish vazirligi"
+    ],
+    "answer": "O'zbekiston Respublikasi Mudofaa vazirligi"
+  },
+  {
+    "q": "Harbiy qismlarga berilgan yerlarda begonalarning kirishi man etilgan qanday tartib o'rnatiladi?",
+    "options": [
+      "Ochiq tijorat zonalari tartibi",
+      "Yopiq zonalar tartibi o'rnatiladi",
+      "Umumiy dam olish zonalari tartibi",
+      "Auksion savdo zonalari tartibi"
+    ],
+    "answer": "Yopiq zonalar tartibi o'rnatiladi"
+  },
+  {
+    "q": "Samolyot uchishi, qo'nishi va to'xtab turishi uchun ajratilgan maxsus yer qanday ataladi?",
+    "options": [
+      "Aerodrom hududi deb ataladi",
+      "Pristan hududi deb ataladi",
+      "Depo hududi deb ataladi",
+      "Stansiya hududi deb ataladi"
+    ],
+    "answer": "Aerodrom hududi deb ataladi"
+  }
+];
+
+/* 3D Isometric Custom SVG Illustrations tailored to Land Law topics */
+const MODULE_VISUALS = [
+  {
+    subtitle: "Yer tuzilishi, huquq asoslari va mulkchilik",
+    glow: "rgba(217, 70, 239, 0.42)",
+    svg: `
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g1Top" x1="12" y1="16" x2="52" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f5d0fe"/>
+            <stop offset="50%" stop-color="#c084fc"/>
+            <stop offset="100%" stop-color="#7c3aed"/>
+          </linearGradient>
+          <linearGradient id="g1Left" x1="12" y1="28" x2="32" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6d28d9"/>
+            <stop offset="100%" stop-color="#3b0764"/>
+          </linearGradient>
+          <linearGradient id="g1Right" x1="32" y1="38" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#a21caf"/>
+            <stop offset="100%" stop-color="#4a044e"/>
+          </linearGradient>
+          <radialGradient id="g1Orb" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#e879f9"/>
+            <stop offset="100%" stop-color="#581c87"/>
+          </radialGradient>
+        </defs>
+        <!-- 3D Isometric Land Block -->
+        <polygon points="32,40 12,30 12,42 32,52" fill="url(#g1Left)"/>
+        <polygon points="32,40 52,30 52,42 32,52" fill="url(#g1Right)"/>
+        <polygon points="32,20 52,30 32,40 12,30" fill="url(#g1Top)"/>
+        <!-- Grid lines on land surface -->
+        <line x1="22" y1="25" x2="42" y2="35" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+        <line x1="42" y1="25" x2="22" y2="35" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+        <!-- Floating 3D Globe Sphere above -->
+        <circle cx="32" cy="15" r="9" fill="url(#g1Orb)"/>
+        <ellipse cx="32" cy="15" rx="13" ry="4" transform="rotate(-18 32 15)" stroke="#f5d0fe" stroke-width="1.3" stroke-opacity="0.85"/>
+      </svg>
+    `
+  },
+  {
+    subtitle: "Ipoteka krediti, garov xati va servitut huquqi",
+    glow: "rgba(168, 85, 247, 0.45)",
+    svg: `
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g2Roof" x1="14" y1="14" x2="50" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fdf4ff"/>
+            <stop offset="55%" stop-color="#e879f9"/>
+            <stop offset="100%" stop-color="#9333ea"/>
+          </linearGradient>
+          <linearGradient id="g2WallL" x1="16" y1="28" x2="32" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#7e22ce"/>
+            <stop offset="100%" stop-color="#3b0764"/>
+          </linearGradient>
+          <linearGradient id="g2WallR" x1="32" y1="28" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#c026d3"/>
+            <stop offset="100%" stop-color="#581c87"/>
+          </linearGradient>
+          <linearGradient id="g2Coin" x1="40" y1="10" x2="54" y2="24" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+        </defs>
+        <!-- 3D Isometric House / Property -->
+        <polygon points="16,30 32,38 32,52 16,44" fill="url(#g2WallL)"/>
+        <polygon points="48,30 32,38 32,52 48,44" fill="url(#g2WallR)"/>
+        <!-- 3D Pitched Roof -->
+        <polygon points="32,14 52,26 32,36 12,26" fill="url(#g2Roof)"/>
+        <!-- Glowing Door & Window -->
+        <polygon points="22,37 27,39.5 27,48.5 22,46" fill="#f5d0fe" fill-opacity="0.85"/>
+        <polygon points="37,38 43,35 43,41 37,44" fill="#fae8ff" fill-opacity="0.7"/>
+        <!-- Floating 3D Key/Shield Token -->
+        <circle cx="48" cy="16" r="7.5" fill="url(#g2Coin)" stroke="#ffffff" stroke-width="1.2"/>
+        <path d="M48 12.5V19.5M45.5 16H50.5" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    `
+  },
+  {
+    subtitle: "Aholi punktlari, o‘rmon va suv fondi yerlari",
+    glow: "rgba(52, 211, 153, 0.35)",
+    svg: `
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g3Base" x1="12" y1="34" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#4f46e5"/>
+            <stop offset="100%" stop-color="#1e1b4b"/>
+          </linearGradient>
+          <linearGradient id="g3Tree1" x1="20" y1="12" x2="32" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6ee7b7"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+          <linearGradient id="g3Tree2" x1="34" y1="16" x2="48" y2="38" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#a7f3d0"/>
+            <stop offset="100%" stop-color="#047857"/>
+          </linearGradient>
+        </defs>
+        <!-- 3D Water & Terrain Island -->
+        <polygon points="32,26 54,37 32,48 10,37" fill="url(#g3Base)"/>
+        <polygon points="10,37 32,48 32,53 10,42" fill="#1e1b4b"/>
+        <polygon points="54,37 32,48 32,53 54,42" fill="#312e81"/>
+        <!-- Water wave ribbon -->
+        <path d="M18 39 Q25 36 32 39 T46 39" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+        <!-- 3D Layered Forest Cones -->
+        <polygon points="25,11 16,31 34,31" fill="url(#g3Tree1)"/>
+        <polygon points="25,11 25,31 34,31" fill="rgba(0,0,0,0.18)"/>
+        <polygon points="40,16 32,33 48,33" fill="url(#g3Tree2)"/>
+        <polygon points="40,16 40,33 48,33" fill="rgba(0,0,0,0.2)"/>
+      </svg>
+    `
+  },
+  {
+    subtitle: "Zaxira yerlari, kadastr, yer tuzish va mudofaa",
+    glow: "rgba(232, 121, 249, 0.42)",
+    svg: `
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g4Map" x1="12" y1="22" x2="52" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f0abfc"/>
+            <stop offset="50%" stop-color="#9333ea"/>
+            <stop offset="100%" stop-color="#3b0764"/>
+          </linearGradient>
+          <linearGradient id="g4Pin" x1="26" y1="8" x2="40" y2="34" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="45%" stop-color="#f472b6"/>
+            <stop offset="100%" stop-color="#be185d"/>
+          </linearGradient>
+        </defs>
+        <!-- 3D Isometric Cadastre Blueprint Slab -->
+        <polygon points="32,24 54,35 32,46 10,35" fill="url(#g4Map)"/>
+        <polygon points="10,35 32,46 32,51 10,40" fill="#2e1065"/>
+        <polygon points="54,35 32,46 32,51 54,40" fill="#581c87"/>
+        <!-- Cadastre Sector Lines -->
+        <line x1="21" y1="29.5" x2="43" y2="40.5" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.2"/>
+        <line x1="43" y1="29.5" x2="21" y2="40.5" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.2"/>
+        <!-- 3D Geolocation Pin -->
+        <path d="M32 9C26.5 9 22 13.3 22 18.7C22 25.6 32 34 32 34C32 34 42 25.6 42 18.7C42 13.3 37.5 9 32 9Z" fill="url(#g4Pin)"/>
+        <circle cx="32" cy="18.5" r="4" fill="#1e1b4b"/>
+      </svg>
+    `
+  }
+];
+
+const STORAGE_KEY = "yer_huquqi_records_v1";
+let sections = [];
+let currentModeKey = "";
+let currentModeLabel = "";
+let currentQuiz = [];
+let currentIndex = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let answeredCount = 0;
+let isLocked = false;
+let stepTimer = null;
+
+function clearStepTimer() {
+  if (stepTimer !== null) {
+    clearTimeout(stepTimer);
+    stepTimer = null;
+  }
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const temp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = temp;
+  }
+  return copy;
+}
+
+function buildSections() {
+  const total = ALL_QUESTIONS.length;
+  document.getElementById("splash-q-count").textContent = total;
+  const baseSize = Math.floor(total / 4);
+  const remainder = total % 4;
+  sections = [];
+  let start = 0;
+
+  for (let i = 0; i < 4; i++) {
+    const size = baseSize + (i < remainder ? 1 : 0);
+    const end = start + size;
+    sections.push({
+      key: "part_" + (i + 1),
+      title: (i + 1) + "-bo‘lim",
+      rangeText: (start + 1) + "–" + end,
+      count: size,
+      items: ALL_QUESTIONS.slice(start, end),
+      visual: MODULE_VISUALS[i]
+    });
+    start = end;
+  }
+}
+
+function showScreen(id) {
+  clearStepTimer();
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  renderHome();
+  showScreen("home-screen");
+}
+
+function exitToHome() {
+  clearStepTimer();
+  renderHome();
+  showScreen("home-screen");
+}
+
+function getRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveRecord(modeKey, percent, correct, total) {
+  const records = getRecords();
+  const prev = records[modeKey];
+  const isNewRecord = !prev || percent > prev.percent || (percent === prev.percent && correct > prev.correct);
+
+  if (isNewRecord) {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yyyy = now.getFullYear();
+    records[modeKey] = {
+      percent: percent,
+      correct: correct,
+      total: total,
+      date: dd + "." + mm + "." + yyyy
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (e) {}
+  }
+  return isNewRecord;
+}
+
+function clearRecords() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  renderRecords();
+}
+
+function renderHome() {
+  document.getElementById("total-badge").textContent = "Jami: " + ALL_QUESTIONS.length + " ta savol";
+  const grid = document.getElementById("modules-grid");
+  const records = getRecords();
+  grid.innerHTML = "";
+
+  sections.forEach((sec, idx) => {
+    const rec = records[sec.key];
+    const bestText = rec ? (rec.percent + "%") : "Yangi";
+    const pillClass = rec ? "tile-score-pill" : "tile-score-pill empty";
+    const card = document.createElement("button");
+    card.className = "module-tile-3d";
+    card.style.setProperty("--tile-glow", sec.visual.glow);
+    card.onclick = () => startQuiz(sec.key);
+    card.innerHTML = `
+      <div class="tile-top-row">
+        <span class="tile-index-badge">0${idx + 1} • ${sec.count} SAVOL</span>
+        <div class="tile-3d-art">${sec.visual.svg}</div>
+      </div>
+      <div class="tile-body">
+        <div class="tile-title">${sec.title}</div>
+        <div class="tile-theme-sub">${sec.visual.subtitle}</div>
+      </div>
+      <div class="tile-footer">
+        <span>#${sec.rangeText}</span>
+        <span class="${pillClass}">${bestText}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  renderRecords();
+}
+
+function renderRecords() {
+  const list = document.getElementById("records-list");
+  const records = getRecords();
+  const modes = [
+    { key: "fast30", label: "⚡ Tezkor 30" },
+    ...sections.map(s => ({ key: s.key, label: s.title }))
+  ];
+
+  list.innerHTML = "";
+  modes.forEach(m => {
+    const r = records[m.key];
+    const row = document.createElement("div");
+    row.className = "lb-row";
+    if (r) {
+      row.innerHTML = `
+        <span class="lb-mode">${m.label}</span>
+        <span class="lb-score"><strong>${r.percent}%</strong> (${r.correct}/${r.total}) • ${r.date}</span>
+      `;
+    } else {
+      row.innerHTML = `
+        <span class="lb-mode">${m.label}</span>
+        <span class="lb-score">Natija yo‘q</span>
+      `;
+    }
+    list.appendChild(row);
+  });
+}
+
+function startQuiz(modeKey) {
+  clearStepTimer();
+  currentModeKey = modeKey;
+  let pool = [];
+
+  if (modeKey === "fast30") {
+    currentModeLabel = "⚡ Tezkor 30";
+    pool = shuffleArray(ALL_QUESTIONS).slice(0, 30);
+  } else {
+    const sec = sections.find(s => s.key === modeKey);
+    currentModeLabel = sec.title;
+    pool = shuffleArray(sec.items);
+  }
+
+  currentQuiz = pool.map(item => ({
+    q: item.q,
+    options: shuffleArray(item.options),
+    answer: item.answer
+  }));
+
+  currentIndex = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  answeredCount = 0;
+  isLocked = false;
+
+  document.getElementById("question-mode-tag").textContent = currentModeLabel;
+  showScreen("quiz-screen");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  isLocked = false;
+  const total = currentQuiz.length;
+  const item = currentQuiz[currentIndex];
+
+  document.getElementById("quiz-counter").textContent = (currentIndex + 1) + " / " + total;
+  const pct = Math.round((currentIndex / total) * 100);
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("question-text").textContent = item.q;
+
+  const list = document.getElementById("options-list");
+  list.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  item.options.forEach((optText, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "answer-tile";
+    btn.innerHTML = `
+      <span class="answer-key">${letters[idx]}</span>
+      <span>${optText}</span>
+    `;
+    btn.onclick = () => handleAnswer(btn, optText, item.answer);
+    list.appendChild(btn);
+  });
+}
+
+function handleAnswer(selectedBtn, selectedText, correctText) {
+  if (isLocked) return;
+  isLocked = true;
+  answeredCount++;
+
+  const allBtns = document.querySelectorAll(".answer-tile");
+  allBtns.forEach(b => b.disabled = true);
+
+  const isCorrect = selectedText === correctText;
+
+  if (isCorrect) {
+    correctCount++;
+    selectedBtn.classList.add("correct");
+    stepTimer = setTimeout(() => {
+      advanceQuiz();
+    }, 350);
+  } else {
+    wrongCount++;
+    selectedBtn.classList.add("wrong");
+    allBtns.forEach(b => {
+      const textSpan = b.querySelectorAll("span")[1];
+      if (textSpan && textSpan.textContent === correctText) {
+        b.classList.add("correct");
+      }
+    });
+    stepTimer = setTimeout(() => {
+      advanceQuiz();
+    }, 1500);
+  }
+}
+
+function advanceQuiz() {
+  clearStepTimer();
+  currentIndex++;
+  if (currentIndex < currentQuiz.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function finishQuizEarly() {
+  clearStepTimer();
+  showResults();
+}
+
+function showResults() {
+  clearStepTimer();
+  document.getElementById("progress-fill").style.width = "100%";
+
+  const totalQuestions = currentQuiz.length;
+  const percent = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+
+  const isRecord = answeredCount > 0 ? saveRecord(currentModeKey, percent, correctCount, totalQuestions) : false;
+
+  const banner = document.getElementById("record-banner");
+  if (isRecord) {
+    banner.classList.add("show");
+  } else {
+    banner.classList.remove("show");
+  }
+
+  document.getElementById("result-mode-name").textContent = currentModeLabel;
+  document.getElementById("result-percent").textContent = percent + "%";
+  document.getElementById("result-summary-text").textContent =
+    totalQuestions + " ta savoldan " + correctCount + " tasiga to‘g‘ri javob berildi" +
+    (answeredCount < totalQuestions ? " (" + answeredCount + " tasi ishlandi)" : "");
+
+  document.getElementById("stat-correct").textContent = correctCount;
+  document.getElementById("stat-wrong").textContent = wrongCount;
+
+  showScreen("result-screen");
+}
+
+function retryQuiz() {
+  startQuiz(currentModeKey);
+}
+
+buildSections();
+renderHome();
+</script>
+</body>
+</html>
